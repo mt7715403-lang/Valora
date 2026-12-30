@@ -138,6 +138,21 @@ header{display:flex;justify-content:space-between;align-items:center;padding-bot
     <div style="font-size:.73rem;color:#a5b4fc" id="histTitle">1 Gün Önce 10.000 ₺ yatırsaydın:</div>
     <div style="text-align:right"><b id="histResult" style="font-size:.86rem;color:var(--ok)">+240,00 ₺ Kâr</b></div>
   </div>
+    <div class="box-sub" style="background:#0f172a;border-color:#312e81">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="font-size:.74rem;font-weight:800;color:#a5b4fc">⚡ Valora Karar Kartı</span>
+      <span id="valoraSigBadge" style="font-size:.7rem;font-weight:900;padding:2px 8px;border-radius:6px;background:rgba(16,185,129,.15);color:var(--ok)">GÜÇLÜ AL</span>
+    </div>
+    <div style="display:flex;height:9px;border-radius:99px;overflow:hidden;background:#1e293b;margin-bottom:5px">
+      <div id="bullBar" style="width:65%;background:var(--ok);transition:width .4s"></div>
+      <div id="bearBar" style="width:35%;background:var(--bad);transition:width .4s"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:.7rem;font-weight:800">
+      <span style="color:var(--ok)" id="bullTxt">🐂 Alıcı Gücü: %65</span>
+      <span style="color:var(--bad)" id="bearTxt">🐻 Satıcı: %35</span>
+    </div>
+  </div>
+
   <div class="box-sub" id="posBox" style="display:none;border-color:var(--pri)">
     <div style="font-size:.72rem;color:#a5b4fc;font-weight:800;margin-bottom:4px">💼 Portföyündeki Pozisyonun</div>
     <div style="display:flex;justify-content:space-between;font-size:.78rem"><span>Adet: <b id="posQty">0</b></span><span>Maliyet: <b id="posCost">0 ₺</b></span><span>K/Z: <b id="posPnl" style="color:var(--ok)">+0 ₺</b></span></div>
@@ -416,7 +431,27 @@ function openTrade(sym) {
   el('tmCashAvail').textContent = 'Bakiye: ' + avail.toLocaleString('tr-TR', {maximumFractionDigits:2}) + ' ' + cur;
   el('tmQty').value = activeStock.mkt === 'FUND' ? 100 : 1;
   el('tradeModal').style.display = 'flex';
-  updateTradeTotal(); updatePosBox(); setChartTf('1G'); updateSim();
+  updateTradeTotal(); updatePosBox(); setChartTf('1G'); updateSim(); updateValoraCard();
+}
+function updateValoraCard() {
+  if (!activeStock || !el('bullBar')) return;
+  var bull = Math.min(88, Math.max(18, Math.round(54 + activeStock.chg * 6.5)));
+  var bear = 100 - bull;
+  el('bullBar').style.width = bull + '%';
+  el('bearBar').style.width = bear + '%';
+  el('bullTxt').textContent = '🐂 Alıcı Gücü: %' + bull;
+  el('bearTxt').textContent = '🐻 Satıcı: %' + bear;
+
+  var b = el('valoraSigBadge');
+  if (bull >= 68) {
+    b.textContent = '🚀 GÜÇLÜ AL'; b.style.background = 'rgba(16,185,129,.18)'; b.style.color = 'var(--ok)';
+  } else if (bull >= 52) {
+    b.textContent = '📈 ALIM BÖLGESİ'; b.style.background = 'rgba(16,185,129,.12)'; b.style.color = 'var(--ok)';
+  } else if (bull >= 42) {
+    b.textContent = '⚖️ NÖTR / BEKLE'; b.style.background = 'rgba(245,158,11,.15)'; b.style.color = 'var(--wrn)';
+  } else {
+    b.textContent = '⚠️ TEMKİNLİ OL'; b.style.background = 'rgba(239,68,68,.18)'; b.style.color = 'var(--bad)';
+  }
 }
 
 function setChartTf(tf) {
