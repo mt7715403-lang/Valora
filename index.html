@@ -7,7 +7,7 @@
 <script type="text/javascript" src="https://s3.tradingview.com"/tv.js></script>
 <style>
 :root{--bg:#090d16;--card:#121826;--card2:#1a2234;--txt:#f8fafc;--mut:#94a3b8;--pri:#6366f1;--ok:#10b981;--bad:#ef4444;--wrn:#f59e0b;--brd:#263044}
-*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;user-select:none}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:76px}
 .wrap{max-width:500px;margin:0 auto;padding:14px}
 header{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--brd)}
@@ -61,17 +61,13 @@ header{display:flex;justify-content:space-between;align-items:center;padding-bot
 
 <div id="tabMarket">
   <div class="wallet">
-    <div class="w-top">
-      <span>Toplam Portföy Değeri</span>
-      <button class="fx-btn" onclick="convertFx()">⇄ TL / $ Çevir</button>
-    </div>
+    <div class="w-top"><span>Toplam Portföy Değeri</span><button class="fx-btn" onclick="convertFx()">⇄ TL / $ Çevir</button></div>
     <div class="w-bal" id="totVal">100.000,00 ₺</div>
     <div class="w-sub">
       <div class="w-chip"><small style="color:var(--mut);display:block">TL Nakit</small><b id="tlCash">100.000 ₺</b></div>
       <div class="w-chip"><small style="color:var(--mut);display:block">USD Nakit</small><b id="usdCash">0,00 $</b></div>
     </div>
   </div>
-
   <div class="sec-title"><span>📈 Canlı Piyasalar</span><span id="liveBadge" style="font-size:.72rem;color:var(--ok)">● Canlı Akış</span></div>
   <div class="mkt-tabs">
     <button class="m-tab on" id="mtBist" onclick="setMkt('BIST')">🇹🇷 BIST</button>
@@ -84,14 +80,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding-bot
 <div id="tabAi" style="display:none">
   <div class="sec-title"><span>🤖 Valora AI Grafik & Hisse Analisti</span></div>
   <div class="ai-box">
-    <div class="limit-bar">
-      <div class="lim-badge" id="qLimTxt">💬 Soru Hakkı: 10 / 10</div>
-      <div class="lim-badge" id="pLimTxt">📸 Grafik Analizi: 3 / 3</div>
-    </div>
-    <div class="ai-inp-row">
-      <input id="aiQuery" class="ai-inp" placeholder="Örn: THYAO, NVDA veya BTC ne olur?">
-      <button class="ai-send" onclick="askAiText()">Sor</button>
-    </div>
+    <div class="limit-bar"><div class="lim-badge" id="qLimTxt">💬 Soru: 10 / 10</div><div class="lim-badge" id="pLimTxt">📸 Grafik: 3 / 3</div></div>
+    <div class="ai-inp-row"><input id="aiQuery" class="ai-inp" placeholder="Örn: THYAO, NVDA veya BTC ne olur?"><button class="ai-send" onclick="askAiText()">Sor</button></div>
     <input type="file" id="chartFile" accept="image/*" style="display:none" onchange="analyzeChartPhoto(this)">
     <button class="photo-btn" onclick="triggerPhoto()">📸 Grafik Fotoğrafı Yükle & Yorumlat</button>
     <div class="ai-resp" id="aiResp"></div>
@@ -100,23 +90,14 @@ header{display:flex;justify-content:space-between;align-items:center;padding-bot
 
 <div id="tabPort" style="display:none">
   <div class="sec-title"><span>📊 Portföy Dağılımı</span></div>
-  <div class="ai-box" style="margin-bottom:12px">
-    <div id="distBar" style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:#090d16;margin-bottom:8px"></div>
-    <div id="distLabels" style="display:flex;flex-wrap:wrap;gap:8px;font-size:.74rem;color:var(--mut)"></div>
-  </div>
-
+  <div class="ai-box" style="margin-bottom:12px"><div id="distBar" style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:#090d16;margin-bottom:8px"></div><div id="distLabels" style="display:flex;flex-wrap:wrap;gap:8px;font-size:.74rem;color:var(--mut)"></div></div>
   <div class="sec-title"><span>💼 Portföyüm & Kâr/Zarar</span></div>
   <div id="myHoldings" class="ai-box" style="margin-bottom:12px"></div>
-
   <div class="sec-title"><span>📜 Son İşlem Geçmişi</span></div>
   <div id="tradeHistory" class="ai-box" style="margin-bottom:12px"></div>
-
   <div class="sec-title"><span>🏆 Haftalık Yatırımcı Ligi</span></div>
   <div class="ai-box">
-    <div style="display:flex;gap:6px;margin-bottom:10px">
-      <input id="nickInp" class="ai-inp" style="padding:8px 10px;font-size:.82rem" placeholder="Takma adın (Örn: Bora)">
-      <button class="ai-send" style="padding:8px 12px;font-size:.8rem" onclick="saveNick()">Kaydet</button>
-    </div>
+    <div style="display:flex;gap:6px;margin-bottom:10px"><input id="nickInp" class="ai-inp" style="padding:8px 10px;font-size:.82rem" placeholder="Takma adın (Örn: Bora)"><button class="ai-send" style="padding:8px 12px;font-size:.8rem" onclick="saveNick()">Kaydet</button></div>
     <div id="investorLb"></div>
   </div>
 </div>
@@ -127,31 +108,69 @@ header{display:flex;justify-content:space-between;align-items:center;padding-bot
   <button class="nav-item" id="nav1" onclick="switchTab(1)"><span>🤖</span>Valora AI</button>
   <button class="nav-item" id="nav2" onclick="switchTab(2)"><span>💼</span>Portföy & Lig</button>
 </nav>
-
 <div class="mbg" id="tradeModal"><div class="mdl">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-    <div style="text-align:left">
-      <h3 style="margin:0;font-size:1.1rem" id="tmTitle">THYAO</h3>
-      <div style="color:var(--mut);font-size:.75rem" id="tmSub">Türk Hava Yolları</div>
-    </div>
+    <div style="text-align:left"><h3 style="margin:0;font-size:1.1rem" id="tmTitle">THYAO</h3><div style="color:var(--mut);font-size:.75rem" id="tmSub">Türk Hava Yolları</div></div>
     <button onclick="closeTrade()" style="background:var(--card2);border:1px solid var(--brd);color:#fff;width:30px;height:30px;border-radius:8px;font-weight:800;cursor:pointer">✕</button>
   </div>
-
   <div class="box-sub" style="display:flex;justify-content:space-between;align-items:center">
-    <div>
-      <small style="color:var(--mut);font-size:.7rem;display:block">Anlık Fiyat</small>
-      <b style="font-size:1.35rem" id="tmPrice">312,50 ₺</b>
-    </div>
-    <div style="text-align:right">
-      <small style="color:var(--mut);font-size:.7rem;display:block" id="tmPeriodLbl">1 Günlük Getiri</small>
-      <b style="font-size:.95rem;color:var(--ok)" id="tmPeriodChg">+2.40%</b>
-    </div>
+    <div><small style="color:var(--mut);font-size:.7rem;display:block">Anlık Fiyat</small><b style="font-size:1.35rem" id="tmPrice">312,50 ₺</b></div>
+    <div style="text-align:right"><small style="color:var(--mut);font-size:.7rem;display:block" id="tmPeriodLbl">1 Günlük Getiri</small><b style="font-size:.95rem;color:var(--ok)" id="tmPeriodChg">+2.40%</b></div>
   </div>
-
   <div class="box-sub" style="padding:6px">
     <div id="tv_chart_container" style="height:240px;width:100%;border-radius:8px;overflow:hidden"></div>
     <div class="tf-row">
       <button class="tf-btn on" data-tf="1G" onclick="setChartTf('1G')">1G</button>
+      <button class="tf-btn" data-tf="1H" onclick="setChartTf('1H')">1H</button>
+      <button class="tf-btn" data-tf="1A" onclick="setChartTf('1A')">1A</button>
+      <button class="tf-btn" data-tf="1Y" onclick="setChartTf('1Y')">1Y</button>
+      <button class="tf-btn" data-tf="5Y" onclick="setChartTf('5Y')">5Y</button>
+    </div>
+  </div>
+  <div class="box-sub" style="display:flex;justify-content:space-between;align-items:center;background:#121826;border-color:#3730a3">
+    <div style="font-size:.73rem;color:#a5b4fc" id="histTitle">1 Gün Önce 10.000 ₺ yatırsaydın:</div>
+    <div style="text-align:right"><b id="histResult" style="font-size:.86rem;color:var(--ok)">+240,00 ₺ Kâr</b></div>
+  </div>
+  <div class="box-sub" id="posBox" style="display:none;border-color:var(--pri)">
+    <div style="font-size:.72rem;color:#a5b4fc;font-weight:800;margin-bottom:4px">💼 Portföyündeki Pozisyonun</div>
+    <div style="display:flex;justify-content:space-between;font-size:.78rem"><span>Adet: <b id="posQty">0</b></span><span>Maliyet: <b id="posCost">0 ₺</b></span><span>K/Z: <b id="posPnl" style="color:var(--ok)">+0 ₺</b></span></div>
+  </div>
+  <div class="box-sub">
+    <div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:6px"><span style="color:var(--mut)">Adet Girin</span><span style="color:#a5b4fc;font-weight:700" id="tmCashAvail">Bakiye: 100.000 ₺</span></div>
+    <input id="tmQty" type="number" value="1" min="0.01" step="any" class="ai-inp" style="width:100%;text-align:center;font-size:1.05rem;font-weight:800;margin-bottom:6px" oninput="updateTradeTotal()">
+    <div style="font-size:.76rem;color:#a5b4fc;margin-bottom:8px" id="tmTotal">Tutar: 312,50 ₺</div>
+    <div style="display:flex;gap:8px"><button class="btn-buy" onclick="execTrade('BUY')">AL</button><button class="btn-sell" onclick="execTrade('SELL')">SAT</button></div>
+  </div>
+  <div class="box-sub" style="margin-bottom:0">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:.76rem;font-weight:800;color:#a5b4fc">🔮 Ne Kadar Olacak? (Simülatör)</span><span style="font-size:.7rem;color:var(--ok);font-weight:800" id="simCagr">Yıllık Ort. +%58</span></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+      <input id="simInv" type="number" value="10000" class="ai-inp" style="padding:7px;font-size:.8rem" oninput="updateSim()">
+      <div style="flex:1;text-align:right"><div style="font-size:.72rem;color:var(--mut)">Süre: <b style="color:#fff" id="simYrLbl">3 Yıl</b></div><input id="simYr" type="range" min="1" max="10" value="3" style="width:100%;accent-color:var(--pri)" oninput="updateSim()"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--brd);font-size:.78rem"><span style="color:var(--mut)">Tahmini Gelecek Değer:</span><b style="color:var(--ok);font-size:.95rem" id="simRes">39.443,12 ₺</b></div>
+  </div>
+</div></div>
+
+<div class="mbg" id="fxModal"><div class="mdl">
+  <h3 style="margin:0 0 6px">⇄ TL / Dolar Çevirici</h3>
+  <p style="font-size:.8rem;color:var(--mut);margin-bottom:12px">ABD Borsası ve Kripto işlemleri için TL bakiyeni Dolara çevir (1 $ = 35,00 ₺)</p>
+  <input id="fxAmt" type="number" value="35000" class="ai-inp" style="width:100%;text-align:center;font-weight:800;margin-bottom:10px">
+  <div style="display:flex;gap:8px"><button class="btn-buy" onclick="doFx('TL2USD')">TL → $ Çevir</button><button class="btn-sell" style="background:var(--pri)" onclick="doFx('USD2TL')">$ → TL Çevir</button></div>
+  <button onclick="closeFx()" style="margin-top:10px;background:none;border:none;color:var(--mut);font-weight:700;cursor:pointer">Kapat</button>
+</div></div>
+
+<div class="mbg" id="proModal"><div class="mdl" style="border-color:#f59e0b">
+  <div style="font-size:2.2rem;margin-bottom:4px">⚡</div>
+  <h3 style="margin:0 0 6px;color:#fbbf24">Valora PRO'ya Geç</h3>
+  <p style="font-size:.82rem;color:var(--mut);margin-bottom:12px">Ücretsiz yapay zeka limitin doldu veya tüm PRO özelliklerini açmak üzeresin:</p>
+  <div style="text-align:left;background:#090d16;padding:12px;border-radius:12px;font-size:.82rem;margin-bottom:14px;border:1px solid var(--brd)">
+    <div style="margin-bottom:6px">✅ <b>Sınırsız</b> Yapay Zeka Hisse Sorusu</div>
+    <div style="margin-bottom:6px">✅ <b>Sınırsız</b> Grafik Fotoğrafı Analizi</div>
+    <div>✅ Canlı Derinlik & Formasyon Sinyalleri</div>
+  </div>
+  <button class="pro-pill" style="width:100%;padding:13px;font-size:.95rem" onclick="activateProDemo()">💳 Aylık 149 TL • Hemen PRO Ol</button>
+  <button onclick="closePro()" style="margin-top:10px;background:none;border:none;color:var(--mut);font-weight:700;cursor:pointer">Daha Sonra</button>
+</div></div>
 <script>
 function el(id) { return document.getElementById(id); }
 var USD_RATE = 35.0;
@@ -163,11 +182,8 @@ var state = JSON.parse(localStorage.getItem('valora_v4') || 'null') || {
 function addS(sym, name, mkt, price, chg, cagr, d1, w1, m1, y1, y5) {
   return {
     sym: sym, name: name, mkt: mkt, price: price, chg: chg, cagr: cagr,
-    p1G: d1.split(',').map(Number),
-    p1H: w1.split(',').map(Number),
-    p1A: m1.split(',').map(Number),
-    p1Y: y1.split(',').map(Number),
-    p5Y: y5.split(',').map(Number)
+    p1G: d1.split(',').map(Number), p1H: w1.split(',').map(Number),
+    p1A: m1.split(',').map(Number), p1Y: y1.split(',').map(Number), p5Y: y5.split(',').map(Number)
   };
 }
 
@@ -232,12 +248,12 @@ function saveNick() {
 
 function updateLimitsUI() {
   if (state.isPro) {
-    el('qLimTxt').textContent = '💬 Soru Hakkı: SINIRSIZ (PRO)';
-    el('pLimTxt').textContent = '📸 Grafik Analizi: SINIRSIZ (PRO)';
+    el('qLimTxt').textContent = '💬 Soru: SINIRSIZ (PRO)';
+    el('pLimTxt').textContent = '📸 Grafik: SINIRSIZ (PRO)';
     el('topProBtn').textContent = '👑 Valora PRO Aktif';
   } else {
-    el('qLimTxt').textContent = '💬 Soru Hakkı: ' + state.qLeft + ' / 10';
-    el('pLimTxt').textContent = '📸 Grafik Analizi: ' + state.pLeft + ' / 3';
+    el('qLimTxt').textContent = '💬 Soru: ' + state.qLeft + ' / 10';
+    el('pLimTxt').textContent = '📸 Grafik: ' + state.pLeft + ' / 3';
   }
 }
 
@@ -376,7 +392,6 @@ function setChartTf(tf) {
 
   renderTradingViewChart(activeStock, tf);
 }
-
 function updatePosBox() {
   var pos = state.holdings[activeStock.sym];
   var qty = (pos && pos.qty) ? pos.qty : 0;
@@ -461,7 +476,6 @@ function analyzeChartPhoto(inp) {
   box.textContent = '⏳ Grafik taranıyor...';
   setTimeout(function() { box.textContent = '📸 Grafik Analizi Tamamlandı: Yükselen kanal ve momentum toparlanması görülüyor. Risk Seviyesi: Orta. (YTD)'; inp.value = ''; }, 1000);
 }
-
 function renderPortfolioAndLb() {
   if (state.nick && el('nickInp')) el('nickInp').value = state.nick;
   var tlVal = state.tl, usdVal = state.usd * USD_RATE, bistVal = 0, usVal = 0, cryVal = 0;
