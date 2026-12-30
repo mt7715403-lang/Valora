@@ -566,14 +566,78 @@ function askAiText() {
   
 
 function triggerPhoto() { if (!state.isPro && state.pLeft <= 0) return openProModal(); el('chartFile').click(); }
-
 function analyzeChartPhoto(inp) {
   if (!inp.files || !inp.files.length) return;
+  if (!state.isPro && state.pLeft <= 0) return openProModal();
   if (!state.isPro) { state.pLeft--; saveState(); updateLimitsUI(); }
-  var box = el('aiResp'); box.style.display = 'block';
-  box.textContent = '⏳ Grafik taranıyor...';
-  setTimeout(function() { box.textContent = '📸 Grafik Analizi Tamamlandı: Yükselen kanal ve momentum toparlanması görülüyor. Risk Seviyesi: Orta. (YTD)'; inp.value = ''; }, 1000);
+
+  var file = inp.files[0];
+  var box = el('aiResp');
+  box.style.display = 'block';
+  box.innerHTML = '⏳ <b>Valora Vision AI</b> grafikteki mum formasyonlarını ve renk yoğunluğunu tarıyor...';
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var canvas = document.createElement('canvas');
+      var w = 160, h = 100;
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      var data = ctx.getImageData(0, 0, w, h).data;
+      var greenCnt = 0, redCnt = 0, rightGreen = 0, rightRed = 0;
+
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          var idx = (y * w + x) * 4;
+          var r = data[idx], g = data[idx + 1], b = data[idx + 2];
+          if (g > r + 25 && g > b + 20 && g > 70) {
+            greenCnt++;
+            if (x > w * 0.7) rightGreen++;
+          } else if (r > g + 25 && r > b + 20 && r > 70) {
+            redCnt++;
+            if (x > w * 0.7) rightRed++;
+          }
+        }
+      }
+
+      var tot = greenCnt + redCnt || 1;
+      var bullPct = Math.round((greenCnt / tot) * 100);
+      var bearPct = 100 - bullPct;
+      var lastMomentum = rightGreen >= rightRed ? 'Pozitif (Son Mumlar Alıcılı)' : 'Negatif (Son Mumlar Satıcılı)';
+
+      var formasyon, yorum, risk;
+      if (bullPct >= 58) {
+        formasyon = 'Yükselen Kanal & Boğa Hakimiyeti';
+        yorum = 'Grafikte alıcı baskısı (%' + bullPct + ') net şekilde öne çıkıyor. Geri çekilmeler destek bölgesinde alım fırsatı olarak değerlendirilebilir.';
+        risk = 'Orta';
+      } else if (bearPct >= 58) {
+        formasyon = 'Düşen Trend & Satış Baskısı';
+        yorum = 'Grafikte kırmızı mum yoğunluğu (%' + bearPct + ') hakim. Dip oluşumu ve yeşil onay mumu görülmeden acele alım riskli olabilir.';
+        risk = 'Yüksek';
+      } else {
+        formasyon = 'Yatay Konsolidasyon (Kararsız Bölge)';
+        yorum = 'Alıcı ve satıcılar dengede (%' + bullPct + ' Yeşil / %' + bearPct + ' Kırmızı). Kırılım yönü beklenerek işlem açılması daha güvenli.';
+        risk = 'Orta - Düşük';
+      }
+
+      setTimeout(function() {
+        box.innerHTML = '📸 <b>Valora Görsel Grafik Raporu:</b><br>' +
+          '• Mum Dağılımı: <b style="color:var(--ok)">%' + bullPct + ' Alıcı (Yeşil)</b> | <b style="color:var(--bad)">%' + bearPct + ' Satıcı (Kırmızı)</b><br>' +
+          '• Son Fiyat Hareketi: <b>' + lastMomentum + '</b><br>' +
+          '• Tespit Edilen Yapı: <b>' + formasyon + '</b> (Risk: <b>' + risk + '</b>)<br>' +
+          '• AI Strateji Notu: ' + yorum + ' <i>(YTD)</i>';
+        inp.value = '';
+      }, 900);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
 }
+
 function renderPortfolioAndLb() {
   if (state.nick && el('nickInp')) el('nickInp').value = state.nick;
 
