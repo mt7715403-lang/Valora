@@ -796,13 +796,15 @@ setInterval(function() {
 updateLimitsUI();
 renderWallet();
 renderStocks();
-  var fbConfig = {
-  apiKey: "AIzaSyBQffXER-PmF4hXpHgEqWFHEFP8VnzIxbE",
-  authDomain: ["valora-3a551", "firebaseapp", "com"].join("."),
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const fbConfig = {
+  apiKey: "AIzaSyBQfFXER-PmF4hXpHgEqWFHEFP8VnzIxbE",
+  authDomain: "valora-3a551.firebaseapp.com",
   projectId: "valora-3a551",
-  storageBucket: ["valora-3a551", "firebasestorage", "app"].join("."),
+  storageBucket: "valora-3a551.firebasestorage.app",
   messagingSenderId: "764207561950",
-  appId: "1:764207561950:web:d72f4aa3a90b222005d64"
+  appId: "1:764207561950:web:d72f4aa3a90b222005d64f",
+  measurementId: "G-Z1QK66TWJY"
 };
 
 function initValoraAuth() {
