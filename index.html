@@ -217,20 +217,16 @@ function getTvSymbol(st) {
 }
 
 function renderTradingViewChart(st, tf) {
-  var container = el('tv_chart_container');
+    var container = el('tv_chart_container');
   container.innerHTML = '';
   var intervals = {'1G':'15', '1H':'60', '1A':'240', '1Y':'D', '5Y':'W'};
-  var tvInterval = intervals[tf] || 'D';
-  if (typeof TradingView !== 'undefined') {
-    new TradingView.widget({
-      "autosize": true, "symbol": getTvSymbol(st), "interval": tvInterval,
-      "timezone": "Europe/Istanbul", "theme": "dark", "style": "1", "locale": "tr",
-      "toolbar_bg": "#090d16", "enable_publishing": false, "hide_top_toolbar": true,
-      "hide_legend": false, "save_image": false, "container_id": "tv_chart_container"
-    });
-  } else {
-    container.innerHTML = '<div style="padding:20px;color:#94a3b8;font-size:.8rem">Grafik yükleniyor...</div>';
-  }
+  var tvInt = intervals[tf] || 'D';
+  var sym = encodeURIComponent(getTvSymbol(st));
+
+  var ifr = document.createElement('iframe');
+  ifr.style.cssText = 'width:100%;height:100%;border:0;display:block';
+  ifr.src = 'https://s.tradingview.com' /widgetembed/?symbol='+ sym + '&interval=' + tvInt + '&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=090d16&theme=dark&style=1&timezone=Europe%2FIstanbul&locale=tr';
+  container.appendChild(ifr);
 }
 
 function saveState() { localStorage.setItem('valora_v4', JSON.stringify(state)); }
