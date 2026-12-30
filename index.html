@@ -146,7 +146,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding-bot
   <div class="box-sub" style="display:flex;justify-content:space-between;align-items:center;background:#121826;border-color:#3730a3">
     <div style="font-size:.73rem;color:#a5b4fc" id="histTitle">1 Gün Önce 10.000 ₺ yatırsaydın:</div>
     <div style="text-align:right"><b id="histResult" style="font-size:.86rem;color:var(--ok)">+240,00 ₺ Kâr</b></div>
-  </div>
+    </div>
 
   <div class="box-sub" id="posBox" style="display:none;border-color:var(--pri)">
     <div style="font-size:.72rem;color:#a5b4fc;font-weight:800;margin-bottom:4px">💼 Portföyündeki Pozisyonun</div>
@@ -212,42 +212,37 @@ header{display:flex;justify-content:space-between;align-items:center;padding-bot
   <button class="pro-pill" style="width:100%;padding:13px;font-size:.95rem" onclick="activateProDemo()">💳 Aylık 149 TL • Hemen PRO Ol</button>
   <button onclick="$('proModal').style.display='none'" style="margin-top:10px;background:none;border:none;color:var(--mut);font-weight:700;cursor:pointer">Daha Sonra</button>
 </div></div>
-
 <script>
 var $ = function(id) { return document.getElementById(id); };
 var USD_RATE = 35.0;
 
 var state = JSON.parse(localStorage.getItem('valora_v3') || 'null') || {
-  tl: 100000,
-  usd: 0,
-  holdings: {},
-  qLeft: 10,
-  pLeft: 3,
-  isPro: false
+  tl: 100000, usd: 0, holdings: {}, qLeft: 10, pLeft: 3, isPro: false
 };
 
+function mkStock(sym, name, mkt, price, chg, cagr, g1, h1, a1, y1, y5) {
+  return { sym: sym, name: name, mkt: mkt, price: price, chg: chg, cagr: cagr, his: { '1G': g1, '1H': h1, '1A': a1, '1Y': y1, '5Y': y5 } };
+}
+
 var stocks = [
-  {sym:'THYAO',name:'Türk Hava Yolları',mkt:'BIST',price:312.50,chg:2.4,cagr:0.58,his:{'1G':[305,308,310,312.50],'1H':[295,301,307,312.50],'1A':[280,290,302,312.50],'1Y':[185,225,270,312.50],'5Y':[12,68,185,312.50]}},
-  {sym:'ASELS',name:'Aselsan Elektronik',mkt:'BIST',price:74.80,chg:1.8,cagr:0.49,his:{'1G':[73.4,73.9,74.4,74.80],'1H':[71.0,72.2,73.5,74.80],'1A':[66.0,69.0,72.0,74.80],'1Y':[45.0,54.0,65.0,74.80],'5Y':[8.5,24.0,48.0,74.80]}},
-  {sym:'GARAN',name:'Garanti BBVA',mkt:'BIST',price:124.60,chg:3.1,cagr:0.54,his:{'1G':[120.8,122.0,123.5,124.60],'1H':[116.0,119.0,122.0,124.60],'1A':[108.0,114.0,119.0,124.60],'1Y':[68.0,88.0,108.0,124.60],'5Y':[9.0,28.0,68.0,124.60]}},
-  {sym:'EREGL',name:'Ereğli Demir Çelik',mkt:'BIST',price:51.20,chg:-0.9,cagr:0.28,his:{'1G':[51.7,51.5,51.3,51.20],'1H':[52.5,52.0,51.5,51.20],'1A':[48.0,50.0,51.5,51.20],'1Y':[41.0,44.5,48.0,51.20],'5Y':[9.2,26.0,40.0,51.20]}},
-  {sym:'KCHOL',name:'Koç Holding',mkt:'BIST',price:198.40,chg:1.1,cagr:0.52,his:{'1G':[196.2,197.0,197.8,198.40],'1H':[191.0,193.5,196.0,198.40],'1A':[182.0,188.0,194.0,198.40],'1Y':[132.0,156.0,180.0,198.40],'5Y':[16.0,52.0,135.0,198.40]}},
-  {sym:'TUPRS',name:'Tüpraş Rafineri',mkt:'BIST',price:164.00,chg:-0.4,cagr:0.46,his:{'1G':[164.7,164.4,164.2,164.00],'1H':[166.0,165.2,164.5,164.00],'1A':[158.0,161.5,165.0,164.00],'1Y':[128.0,144.0,156.0,164.00],'5Y':[14.0,45.0,115.0,164.00]}},
-  {sym:'BIMAS',name:'BİM Birleşik Mağazalar',mkt:'BIST',price:518.00,chg:1.6,cagr:0.51,his:{'1G':[509.8,512.0,515.0,518.00],'1H':[495.0,504.0,511.0,518.00],'1A':[470.0,488.0,505.0,518.00],'1Y':[310.0,385.0,455.0,518.00],'5Y':[52.0,135.0,310.0,518.00]}},
-
-  {sym:'NVDA',name:'Nvidia Corp.',mkt:'US',price:138.60,chg:3.8,cagr:0.65,his:{'1G':[133.5,135.0,137.0,138.60],'1H':[126.0,130.5,135.0,138.60],'1A':[115.0,124.0,132.0,138.60],'1Y':[48.0,82.0,115.0,138.60],'5Y':[6.2,25.0,75.0,138.60]}},
-  {sym:'AAPL',name:'Apple Inc.',mkt:'US',price:228.40,chg:1.5,cagr:0.24,his:{'1G':[225.0,226.2,227.5,228.40],'1H':[222.0,224.0,226.5,228.40],'1A':[216.0,220.0,224.5,228.40],'1Y':[178.0,195.0,214.0,228.40],'5Y':[74.0,135.0,185.0,228.40]}},
-  {sym:'TSLA',name:'Tesla Inc.',mkt:'US',price:254.10,chg:-2.1,cagr:0.35,his:{'1G':[259.5,257.5,255.8,254.10],'1H':[262.0,259.0,256.5,254.10],'1A':[235.0,248.0,258.0,254.10],'1Y':[212.0,195.0,235.0,254.10],'5Y':[32.0,180.0,225.0,254.10]}},
-  {sym:'MSFT',name:'Microsoft Corp.',mkt:'US',price:426.00,chg:0.7,cagr:0.22,his:{'1G':[423.0,424.1,425.2,426.00],'1H':[418.0,420.5,423.5,426.00],'1A':[410.0,415.0,421.0,426.00],'1Y':[338.0,372.0,402.0,426.00],'5Y':[158.0,245.0,338.0,426.00]}},
-  {sym:'AMZN',name:'Amazon.com Inc.',mkt:'US',price:192.30,chg:1.9,cagr:0.26,his:{'1G':[188.7,190.0,191.2,192.30],'1H':[184.0,187.0,190.0,192.30],'1A':[176.0,182.0,188.0,192.30],'1Y':[145.0,162.0,178.0,192.30],'5Y':[88.0,125.0,152.0,192.30]}},
-
-  {sym:'BTC',name:'Bitcoin (USD)',mkt:'CRYPTO',price:94200.00,chg:4.2,cagr:0.62,his:{'1G':[90400,91800,93100,94200],'1H':[87500,89800,92100,94200],'1A':[76000,82500,89000,94200],'1Y':[42000,58000,74000,94200],'5Y':[9500,29000,45000,94200]}},
-  {sym:'ETH',name:'Ethereum (USD)',mkt:'CRYPTO',price:3380.00,chg:2.8,cagr:0.48,his:{'1G':[3288,3315,3350,3380],'1H':[3150,3220,3310,3380],'1A':[2850,3050,3220,3380],'1Y':[2200,2650,3050,3380],'5Y':[380,1450,2200,3380]}},
-  {sym:'XAU',name:'Ons Altın ($)',mkt:'CRYPTO',price:2685.00,chg:0.9,cagr:0.18,his:{'1G':[2661,2670,2678,2685],'1H':[2640,2655,2672,2685],'1A':[2580,2615,2650,2685],'1Y':[2040,2280,2490,2685],'5Y':[1520,1850,2040,2685]}}
+  mkStock('THYAO','Türk Hava Yolları','BIST',312.50,2.4,0.58,[305,308,310,312.50],[295,301,307,312.50],[280,290,302,312.50],[185,225,270,312.50],[12,68,185,312.50]),
+  mkStock('ASELS','Aselsan Elektronik','BIST',74.80,1.8,0.49,[73.4,73.9,74.4,74.80],[71,72.2,73.5,74.80],[66,69,72,74.80],[45,54,65,74.80],[8.5,24,48,74.80]),
+  mkStock('GARAN','Garanti BBVA','BIST',124.60,3.1,0.54,[120.8,122,123.5,124.60],[116,119,122,124.60],[108,114,119,124.60],[68,88,108,124.60],[9,28,68,124.60]),
+  mkStock('EREGL','Ereğli Demir Çelik','BIST',51.20,-0.9,0.28,[51.7,51.5,51.3,51.20],[52.5,52,51.5,51.20],[48,50,51.5,51.20],[41,44.5,48,51.20],[9.2,26,40,51.20]),
+  mkStock('KCHOL','Koç Holding','BIST',198.40,1.1,0.52,[196.2,197,197.8,198.40],[191,193.5,196,198.40],[182,188,194,198.40],[132,156,180,198.40],[16,52,135,198.40]),
+  mkStock('TUPRS','Tüpraş Rafineri','BIST',164.00,-0.4,0.46,[164.7,164.4,164.2,164.00],[166,165.2,164.5,164.00],[158,161.5,165,164.00],[128,144,156,164.00],[14,45,115,164.00]),
+  mkStock('BIMAS','BİM Birleşik Mağazalar','BIST',518.00,1.6,0.51,[509.8,512,515,518.00],[495,504,511,518.00],[470,488,505,518.00],[310,385,455,518.00],[52,135,310,518.00]),
+  mkStock('NVDA','Nvidia Corp.','US',138.60,3.8,0.65,[133.5,135,137,138.60],[126,130.5,135,138.60],[115,124,132,138.60],[48,82,115,138.60],[6.2,25,75,138.60]),
+  mkStock('AAPL','Apple Inc.','US',228.40,1.5,0.24,[225,226.2,227.5,228.40],[222,224,226.5,228.40],[216,220,224.5,228.40],[178,195,214,228.40],[74,135,185,228.40]),
+  mkStock('TSLA','Tesla Inc.','US',254.10,-2.1,0.35,[259.5,257.5,255.8,254.10],[262,259,256.5,254.10],[235,248,258,254.10],[212,195,235,254.10],[32,180,225,254.10]),
+  mkStock('MSFT','Microsoft Corp.','US',426.00,0.7,0.22,[423,424.1,425.2,426.00],[418,420.5,423.5,426.00],[410,415,421,426.00],[338,372,402,426.00],[158,245,338,426.00]),
+  mkStock('AMZN','Amazon.com Inc.','US',192.30,1.9,0.26,[188.7,190,191.2,192.30],[184,187,190,192.30],[176,182,188,192.30],[145,162,178,192.30],[88,125,152,192.30]),
+  mkStock('BTC','Bitcoin (USD)','CRYPTO',94200.00,4.2,0.62,[90400,91800,93100,94200],[87500,89800,92100,94200],[76000,82500,89000,94200],[42000,58000,74000,94200],[9500,29000,45000,94200]),
+  mkStock('ETH','Ethereum (USD)','CRYPTO',3380.00,2.8,0.48,[3288,3315,3350,3380],[3150,3220,3310,3380],[2850,3050,3220,3380],[2200,2650,3050,3380],[380,1450,2200,3380]),
+  mkStock('XAU','Ons Altın ($)','CRYPTO',2685.00,0.9,0.18,[2661,2670,2678,2685],[2640,2655,2672,2685],[2580,2615,2650,2685],[2040,2280,2490,2685],[1520,1850,2040,2685])
 ];
 
 var curMkt = 'BIST', activeStock = null, curTf = '1G';
-
 function saveState() { localStorage.setItem('valora_v3', JSON.stringify(state)); }
 
 function updateLimitsUI() {
@@ -267,9 +262,7 @@ function getPortfolioTotalTL() {
     var pos = state.holdings[sym];
     var st = stocks.find(function(s) { return s.sym === sym; });
     var qty = typeof pos === 'number' ? pos : (pos && pos.qty ? pos.qty : 0);
-    if (st && qty > 0) {
-      total += st.mkt === 'BIST' ? (st.price * qty) : (st.price * qty * USD_RATE);
-    }
+    if (st && qty > 0) total += st.mkt === 'BIST' ? (st.price * qty) : (st.price * qty * USD_RATE);
   }
   return total;
 }
@@ -283,9 +276,119 @@ function renderWallet() {
 
 function renderStocks() {
   var list = stocks.filter(function(s) { return s.mkt === curMkt; });
-  $('stockList').innerHTML = list.map(function(s) {
+  var box = $('stockList');
+  box.innerHTML = '';
+  list.forEach(function(s) {
     var cur = s.mkt === 'BIST' ? '₺' : '$';
     var cls = s.chg >= 0 ? 'up' : 'dn';
     var sign = s.chg >= 0 ? '+' : '';
     var pos = state.holdings[s.sym];
     var hasPos = (typeof pos === 'number' ? pos : (pos && pos.qty ? pos.qty : 0)) > 0;
+    var card = document.createElement('div');
+    card.className = 'stock-card';
+    card.onclick = function() { openTrade(s.sym); };
+
+    var left = document.createElement('div');
+    left.className = 's-left';
+    left.innerHTML = '<div class="s-ico">' + s.sym.slice(0,4) + '</div><div><div class="s-name">' + s.sym + (hasPos ? ' (Portföyde)' : '') + '</div><div class="s-full">' + s.name + '</div></div>';
+
+    var right = document.createElement('div');
+    right.className = 's-right';
+    right.innerHTML = '<div class="s-price">' + s.price.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ' + cur + '</div><div class="s-chg ' + cls + '">' + sign + s.chg.toFixed(2) + '%</div>';
+
+    card.appendChild(left);
+    card.appendChild(right);
+    box.appendChild(card);
+  });
+}
+
+window.setMkt = function(m) {
+  curMkt = m;
+  $('mtBist').className = 'm-tab' + (m === 'BIST' ? ' on' : '');
+  $('mtUs').className = 'm-tab' + (m === 'US' ? ' on' : '');
+  $('mtCrypto').className = 'm-tab' + (m === 'CRYPTO' ? ' on' : '');
+  renderStocks();
+};
+
+window.switchTab = function(idx) {
+  ['tabMarket', 'tabAi', 'tabPort'].forEach(function(id, i) {
+    $(id).style.display = i === idx ? 'block' : 'none';
+    $('nav' + i).className = 'nav-item' + (i === idx ? ' on' : '');
+  });
+  if (idx === 2) renderPortfolioAndLb();
+};
+
+window.convertFx = function() { $('fxModal').style.display = 'flex'; };
+
+window.doFx = function(dir) {
+  var amt = +$('fxAmt').value || 0;
+  if (amt <= 0) return;
+  if (dir === 'TL2USD') {
+    if (state.tl < amt) return alert('Yetersiz TL bakiyesi!');
+    state.tl -= amt; state.usd += (amt / USD_RATE);
+  } else {
+    if (state.usd < amt) return alert('Yetersiz Dolar bakiyesi!');
+    state.usd -= amt; state.tl += (amt * USD_RATE);
+  }
+  saveState(); renderWallet(); $('fxModal').style.display = 'none';
+};
+
+window.openTrade = function(sym) {
+  activeStock = stocks.find(function(s) { return s.sym === sym; });
+  if (!activeStock) return;
+  var cur = activeStock.mkt === 'BIST' ? '₺' : '$';
+  var avail = activeStock.mkt === 'BIST' ? state.tl : state.usd;
+  $('tmTitle').textContent = activeStock.sym;
+  $('tmSub').textContent = activeStock.name;
+  $('tmCashAvail').textContent = 'Bakiye: ' + avail.toLocaleString('tr-TR', {maximumFractionDigits:2}) + ' ' + cur;
+  $('tmQty').value = 1;
+  updateTradeTotal(); updatePosBox(); setChartTf('1G'); updateSim();
+  $('tradeModal').style.display = 'flex';
+};
+
+window.setChartTf = function(tf) {
+  curTf = tf;
+  document.querySelectorAll('.tf-btn').forEach(function(b) { b.className = 'tf-btn' + (b.dataset.tf === tf ? ' on' : ''); });
+  var lbls = {'1G':'1 Günlük Getiri', '1H':'1 Haftalık Getiri', '1A':'1 Aylık Getiri', '1Y':'1 Yıllık Getiri', '5Y':'5 Yıllık Getiri'};
+  var names = {'1G':'1 Gün Önce', '1H':'1 Hafta Önce', '1A':'1 Ay Önce', '1Y':'1 Yıl Önce', '5Y':'5 Yıl Önce'};
+  $('tmPeriodLbl').textContent = lbls[tf];
+
+  var arr = activeStock.his[tf];
+  var diffPct = (activeStock.price - arr[0]) / arr[0];
+  var pct = diffPct * 100;
+  var chgEl = $('tmPeriodChg');
+  chgEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+  chgEl.style.color = pct >= 0 ? 'var(--ok)' : 'var(--bad)';
+
+  var cur = activeStock.mkt === 'BIST' ? '₺' : '$';
+  var baseInvest = activeStock.mkt === 'BIST' ? 10000 : 1000;
+  var profit = baseInvest * diffPct;
+  $('histTitle').textContent = names[tf] + ' ' + baseInvest.toLocaleString('tr-TR') + ' ' + cur + ' yatırsaydın:';
+  var resEl = $('histResult');
+  resEl.textContent = (profit >= 0 ? '+' : '') + profit.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ' + cur + (profit >= 0 ? ' Kâr' : ' Zarar');
+  resEl.style.color = profit >= 0 ? 'var(--ok)' : 'var(--bad)';
+
+  var min = Math.min.apply(null, arr), max = Math.max.apply(null, arr), rng = max - min || 1;
+  var pts = arr.map(function(v, i) { return (10 + (i / (arr.length - 1)) * 300) + ',' + (95 - ((v - min) / rng) * 80); }).join(' ');
+  var col = pct >= 0 ? '#10b981' : '#ef4444';
+  $('chartArea').innerHTML = '<svg viewBox="0 0 320 105" style="width:100%;height:100%"><polyline fill="none" stroke="' + col + '" stroke-width="3" stroke-linecap="round" points="' + pts + '"/></svg>';
+};
+
+function updatePosBox() {
+  var pos = state.holdings[activeStock.sym];
+  var qty = typeof pos === 'number' ? pos : (pos && pos.qty ? pos.qty : 0);
+  var cost = typeof pos === 'number' ? (qty * activeStock.price) : (pos && pos.cost ? pos.cost : 0);
+  if (qty <= 0) { $('posBox').style.display = 'none'; return; }
+  $('posBox').style.display = 'block';
+  var cur = activeStock.mkt === 'BIST' ? '₺' : '$';
+  var pnl = (qty * activeStock.price) - cost;
+  var pnlPct = cost > 0 ? (pnl / cost) * 100 : 0;
+  $('posQty').textContent = qty + ' Adet';
+  $('posCost').textContent = cost.toFixed(1) + ' ' + cur;
+  var el = $('posPnl');
+  el.textContent = (pnl >= 0 ? '+' : '') + pnl.toFixed(1) + ' ' + cur + ' (' + pnlPct.toFixed(1) + '%)';
+  el.style.color = pnl >= 0 ? 'var(--ok)' : 'var(--bad)';
+}
+
+window.updateSim = function() {
+  if (!activeStock) return;
