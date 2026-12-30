@@ -1,1 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Valora • Akıllı Borsa & Yapay Zeka Analisti</title>
+<style>
+:root{--bg:#090d16;--card:#121826;--card2:#1a2234;--txt:#f8fafc;--mut:#94a3b8;--pri:#6366f1;--ok:#10b981;--bad:#ef4444;--wrn:#f59e0b;--brd:#263044}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;user-select:none}
+body{margin:0;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:76px}
+.wrap{max-width:500px;margin:0 auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--brd)}
+.logo{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}.logo b{color:var(--pri)}
+.pro-pill{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;padding:5px 11px;border-radius:99px;font-size:.75rem;font-weight:800;cursor:pointer;border:none}
+.wallet{background:linear-gradient(135deg,#1e1b4b,#172554);border:1px solid #3730a3;border-radius:18px;padding:16px;margin-top:14px}
+.w-top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:#a5b4fc}
+.w-bal{font-size:2rem;font-weight:900;margin:4px 0}
+.w-sub{display:flex;gap:8px;margin-top:10px}
+.w-chip{flex:1;background:rgba(15,23,42,.65);padding:8px 10px;border-radius:11px;font-size:.8rem;border:1px solid rgba(99,102,241,.3)}
+.fx-btn{background:var(--pri);color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:.75rem;font-weight:800;cursor:pointer}
+.sec-title{font-size:.95rem;font-weight:800;margin:16px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.mkt-tabs{display:flex;gap:6px;margin-bottom:10px}
+.m-tab{flex:1;padding:8px;border-radius:10px;border:1px solid var(--brd);background:var(--card);color:var(--mut);font-weight:800;font-size:.8rem;cursor:pointer;text-align:center}
+.m-tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.stock-card{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.s-left{display:flex;align-items:center;gap:10px}
+.s-ico{width:38px;height:38px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.82rem;color:#a5b4fc;border:1px solid var(--brd)}
+.s-name{font-weight:800;font-size:.92rem}.s-full{font-size:.74rem;color:var(--mut)}
+.s-right{text-align:right}
+.s-price{font-weight:900;font-size:.95rem}
+.s-chg{font-size:.75rem;font-weight:800;padding:2px 6px;border-radius:6px;display:inline-block;margin-top:2px}
+.up{background:rgba(16,185,129,.15);color:var(--ok)}.dn{background:rgba(239,68,68,.15);color:var(--bad)}
+.ai-box{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:14px;margin-top:10px}
+.limit-bar{display:flex;gap:8px;margin-bottom:10px}
+.lim-badge{flex:1;background:var(--card2);padding:7px;border-radius:9px;font-size:.74rem;text-align:center;border:1px solid var(--brd);font-weight:700}
+.ai-inp-row{display:flex;gap:6px}
+.ai-inp{flex:1;padding:11px;border-radius:11px;border:1px solid var(--brd);background:#090d16;color:#fff;font-size:.88rem;outline:none}
+.ai-send{padding:11px 14px;border-radius:11px;border:none;background:var(--pri);color:#fff;font-weight:800;cursor:pointer}
+.photo-btn{width:100%;margin-top:8px;padding:10px;border-radius:11px;border:1px dashed #6366f1;background:rgba(99,102,241,.1);color:#a5b4fc;font-weight:800;font-size:.82rem;cursor:pointer}
+.ai-resp{margin-top:10px;background:#090d16;border:1px solid var(--brd);border-radius:12px;padding:12px;font-size:.84rem;line-height:1.45;display:none;text-align:left}
+.ytd{font-size:.7rem;color:var(--wrn);margin-top:8px;padding-top:6px;border-top:1px solid var(--brd)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--brd);display:flex;justify-content:space-around;padding:10px 0;z-index:50}
+.nav-item{background:none;border:none;color:var(--mut);font-size:.75rem;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav-item.on{color:var(--pri)}
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:99;align-items:center;justify-content:center;padding:16px}
+.mdl{background:var(--card);border:1px solid var(--pri);border-radius:18px;padding:18px;max-width:360px;width:100%;text-align:center}
+.btn-buy{flex:1;padding:12px;border-radius:11px;border:none;background:var(--ok);color:#fff;font-weight:800;cursor:pointer}
+.btn-sell{flex:1;padding:12px;border-radius:11px;border:none;background:var(--bad);color:#fff;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">◈ Valora<b>.</b></div>
+  <button class="pro-pill" id="topProBtn" onclick="openProModal()">⚡ Valora PRO</button>
+</header>
 
+<div id="tabMarket">
+  <div class="wallet">
+    <div class="w-top">
+      <span>Toplam Portföy Değeri</span>
+      <button class="fx-btn" onclick="convertFx()">⇄ TL / $ Çevir</button>
+    </div>
+    <div class="w-bal" id="totVal">100.000,00 ₺</div>
+    <div class="w-sub">
+      <div class="w-chip"><small style="color:var(--mut);display:block">TL Nakit</small><b id="tlCash">100.000 ₺</b></div>
+      <div class="w-chip"><small style="color:var(--mut);display:block">USD Nakit</small><b id="usdCash">0,00 $</b></div>
+    </div>
+  </div>
+
+  <div class="sec-title"><span>📈 Canlı Piyasalar</span><span style="font-size:.72rem;color:var(--ok)">● Canlı Akış</span></div>
+  <div class="mkt-tabs">
+    <button class="m-tab on" id="mtBist" onclick="setMkt('BIST')">🇹🇷 Borsa İstanbul</button>
+    <button class="m-tab" id="mtUs" onclick="setMkt('US')">🇺🇸 ABD Borsası ($)</button>
+  </div>
+  <div id="stockList"></div>
+</div>
+
+<div id="tabAi" style="display:none">
+  <div class="sec-title"><span>🤖 Valora AI Grafik & Hisse Analisti</span></div>
+  <div class="ai-box">
+    <div class="limit-bar">
+      <div class="lim-badge" id="qLimTxt">💬 Soru Hakkı: 10 / 10</div>
+      <div class="lim-badge" id="pLimTxt">📸 Grafik Analizi: 3 / 3</div>
+    </div>
+    <div class="ai-inp-row">
+      <input id="aiQuery" class="ai-inp" placeholder="Örn: THYAO veya AAPL ne olur?">
+      <button class="ai-send" onclick="askAiText()">Sor</button>
+    </div>
+    <input type="file" id="chartFile" accept="image/*" style="display:none" onchange="analyzeChartPhoto(this)">
+    <button class="photo-btn" onclick="triggerPhoto()">📸 Grafik Fotoğrafı Yükle & Yorumlat</button>
+    <div class="ai-resp" id="aiResp"></div>
+  </div>
+</div>
+
+<div id="tabPort" style="display:none">
+  <div class="sec-title"><span>💼 Portföyüm & Yatırımcı Ligi</span></div>
+  <div id="myHoldings" class="ai-box" style="margin-bottom:12px"></div>
+  <div class="sec-title"><span>🏆 Haftalık Yatırımcı Ligi</span></div>
+  <div id="investorLb" class="ai-box"></div>
+</div>
+</div>
+
+<nav class="nav">
+  <button class="nav-item on" id="nav0" onclick="switchTab(0)"><span>📊</span>Piyasalar</button>
+  <button class="nav-item" id="nav1" onclick="switchTab(1)"><span>🤖</span>Valora AI</button>
+  <button class="nav-item" id="nav2" onclick="switchTab(2)"><span>💼</span>Portföy & Lig</button>
+</nav>
+<!-- AL / SAT İşlem Penceresi -->
+<div class="mbg" id="tradeModal"><div class="mdl">
+  <h3 style="margin:0 0 4px" id="tmTitle">THYAO</h3>
+  <div style="color:var(--mut);font-size:.82rem;margin-bottom:10px" id="tmSub">Türk Hava Yolları</div>
+  <div style="font-size:1.6rem;font-weight:900;margin-bottom:12px" id="tmPrice">312,50 ₺</div>
+  <input id="tmQty" type="number" value="1" min="1" class="ai-inp" style="text-align:center;font-size:1.1rem;font-weight:800;margin-bottom:10px" oninput="updateTradeTotal()">
+  <div style="font-size:.82rem;color:#a5b4fc;margin-bottom:12px" id="tmTotal">Tutar: 312,50 ₺ (Komisyon: 0 ₺)</div>
+  <div style="display:flex;gap:8px">
+    <button class="btn-buy" onclick="execTrade('BUY')">AL</button>
+    <button class="btn-sell" onclick="execTrade('SELL')">SAT</button>
+  </div>
+  <button onclick="$('tradeModal').style.display='none'" style="margin-top:10px;background:none;border:none;color:var(--mut);font-weight:700;cursor:pointer">Vazgeç</button>
+</div></div>
+
+<!-- TL / USD Döviz Çevirici Penceresi -->
+<div class="mbg" id="fxModal"><div class="mdl">
+  <h3 style="margin:0 0 6px">⇄ TL / Dolar Çevirici</h3>
+  <p style="font-size:.8rem;color:var(--mut);margin-bottom:12px">ABD Borsasında işlem yapmak için TL bakiyeni Dolara çevir (1 $ = 35,00 ₺)</p>
+  <input id="fxAmt" type="number" value="35000" class="ai-inp" style="text-align:center;font-weight:800;margin-bottom:10px">
+  <div style="display:flex;gap:8px">
+    <button class="btn-buy" onclick="doFx('TL2USD')">TL → $ Çevir</button>
+    <button class="btn-sell" style="background:var(--pri)" onclick="doFx('USD2TL')">$ → TL Çevir</button>
+  </div>
+  <button onclick="$('fxModal').style.display='none'" style="margin-top:10px;background:none;border:none;color:var(--mut);font-weight:700;cursor:pointer">Kapat</button>
+</div></div>
+
+<!-- Valora PRO Ödeme Duvarı (Paywall) -->
+<div class="mbg" id="proModal"><div class="mdl" style="border-color:#f59e0b">
+  <div style="font-size:2.2rem;margin-bottom:4px">⚡</div>
+  <h3 style="margin:0 0 6px;color:#fbbf24">Valora PRO'ya Geç</h3>
+  <p style="font-size:.82rem;color:var(--mut);margin-bottom:12px">Ücretsiz yapay zeka limitin doldu veya tüm PRO özelliklerini açmak üzeresin:</p>
+  <div style="text-align:left;background:#090d16;padding:12px;border-radius:12px;font-size:.82rem;margin-bottom:14px;border:1px solid var(--brd)">
+    <div style="margin-bottom:6px">✅ <b>Sınırsız</b> Yapay Zeka Hisse Sorusu</div>
+    <div style="margin-bottom:6px">✅ <b>Sınırsız</b> Grafik Fotoğrafı Analizi</div>
+    <div>✅ Canlı Derinlik & Formasyon Sinyalleri</div>
+  </div>
+  <button class="pro-pill" style="width:100%;padding:13px;font-size:.95rem" onclick="activateProDemo()">💳 Aylık 149 TL • Hemen PRO Ol</button>
+  <button onclick="$('proModal').style.display='none'" style="margin-top:10px;background:none;border:none;color:var(--mut);font-weight:700;cursor:pointer">Daha Sonra</button>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const USD_RATE=35.0;
+
+let state=JSON.parse(localStorage.getItem('valora_v1')||'null')||{
+  tl:100000,
+  usd:0,
+  holdings:{},
+  qLeft:10,
+  pLeft:3,
+  isPro:false
+};
+
+const stocks=[
+  {sym:'THYAO',name:'Türk Hava Yolları',mkt:'BIST',price:312.50,chg:2.4},
+  {sym:'ASELS',name:'Aselsan Elektronik',mkt:'BIST',price:74.80,chg:1.8},
+  {sym:'EREGL',name:'Ereğli Demir Çelik',mkt:'BIST',price:51.20,chg:-0.9},
+  {sym:'KCHOL',name:'Koç Holding',mkt:'BIST',price:198.40,chg:1.1},
+  {sym:'TUPRS',name:'Tüpraş Rafineri',mkt:'BIST',price:164.00,chg:-0.4},
+  {sym:'AAPL',name:'Apple Inc.',mkt:'US',price:228.40,chg:1.5},
+  {sym:'TSLA',name:'Tesla Inc.',mkt:'US',price:254.10,chg:-2.1},
+  {sym:'NVDA',name:'Nvidia Corp.',mkt:'US',price:138.60,chg:3.8},
+  {sym:'MSFT',name:'Microsoft Corp.',mkt:'US',price:426.00,chg:0.7}
+];
+
+let curMkt='BIST',activeStock=null;
+
+function saveState(){localStorage.setItem('valora_v1',JSON.stringify(state));}
+
+function updateLimitsUI(){
+  if(state.isPro){
+    $('qLimTxt').innerHTML='💬 Soru Hakkı: <b style="color:#fbbf24">SINIRSIZ (PRO)</b>';
+    $('pLimTxt').innerHTML='📸 Grafik Analizi: <b style="color:#fbbf24">SINIRSIZ (PRO)</b>';
+    $('topProBtn').textContent='👑 Valora PRO Aktif';
+  }else{
+    $('qLimTxt').textContent=`💬 Soru Hakkı: ${state.qLeft} / 10`;
+    $('pLimTxt').textContent=`📸 Grafik Analizi: ${state.pLeft} / 3`;
+  }
+}
+
+function getPortfolioTotalTL(){
+  let total=state.tl+(state.usd*USD_RATE);
+  for(const [sym,qty] of Object.entries(state.holdings)){
+    const st=stocks.find(s=>s.sym===sym);
+    if(st&&qty>0){
+      total+=st.mkt==='BIST'?(st.price*qty):(st.price*qty*USD_RATE);
+    }
+  }
+  return total;
+}
+
+function renderWallet(){
+  const tot=getPortfolioTotalTL();
+  $('totVal').textContent=tot.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺';
+  $('tlCash').textContent=state.tl.toLocaleString('tr-TR',{maximumFractionDigits:0})+' ₺';
+  $('usdCash').textContent=state.usd.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' $';
+}
+
+function renderStocks(){
+  const list=stocks.filter(s=>s.mkt===curMkt);
+  $('stockList').innerHTML=list.map(s=>{
+    const cur=s.mkt==='BIST'?'₺':'$';
+    const cls=s.chg>=0?'up':'dn';
+    const sign=s.chg>=0?'+':'';
+    return `<div class="stock-card" onclick="openTrade('${s.sym}')">
+      <div class="s-left">
+        <div class="s-ico">${s.sym.slice(0,4)}</div>
+        <div><div class="s-name">${s.sym}</div><div class="s-full">${s.name}</div></div>
+      </div>
+      <div class="s-right">
+        <div class="s-price">${s.price.toFixed(2)} ${cur}</div>
+        <div class="s-chg ${cls}">${sign}${s.chg.toFixed(2)}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.setMkt=m=>{
+  curMkt=m;
+  $('mtBist').className='m-tab'+(m==='BIST'?' on':'');
+  $('mtUs').className='m-tab'+(m==='US'?' on':'');
+  renderStocks();
+};
+
+window.switchTab=idx=>{
+  ['tabMarket','tabAi','tabPort'].forEach((id,i)=>{
+    $(id).style.display=i===idx?'block':'none';
+    $('nav'+i).className='nav-item'+(i===idx?' on':'');
+  });
+  if(idx===2)renderPortfolioAndLb();
+};
+
+window.convertFx=()=>{$('fxModal').style.display='flex';};
+window.doFx=dir=>{
+  const amt=+$('fxAmt').value||0;
+  if(amt<=0)return;
+  if(dir==='TL2USD'){
+    if(state.tl<amt)return alert('Yetersiz TL bakiyesi!');
+    state.tl-=amt;state.usd+=(amt/USD_RATE);
+  }else{
+    if(state.usd<amt)return alert('Yetersiz Dolar bakiyesi!');
+    state.usd-=amt;state.tl+=(amt*USD_RATE);
+  }
+  saveState();renderWallet();$('fxModal').style.display='none';
+};
+
+window.openTrade=sym=>{
+  activeStock=stocks.find(s=>s.sym===sym);
+  if(!activeStock)return;
+  $('tmTitle').textContent=activeStock.sym;
+  $('tmSub').textContent=`${activeStock.name} • Eldeki: ${state.holdings[sym]||0} Adet`;
+  $('tmQty').value=1;
+  updateTradeTotal();
+  $('tradeModal').style.display='flex';
+};
+
+window.updateTradeTotal=()=>{
+  if(!activeStock)return;
+  const qty=Math.max(1,+$('tmQty').value||1);
+  const cur=activeStock.mkt==='BIST'?'₺':'$';
+  const fee=activeStock.mkt==='BIST'?0:1.5;
+  const tot=(activeStock.price*qty)+fee;
+  $('tmPrice').textContent=`${activeStock.price.toFixed(2)} ${cur}`;
+  $('tmTotal').textContent=`Toplam: ${tot.toFixed(2)} ${cur} (${activeStock.mkt==='BIST'?'0 ₺ Komisyon':'1,50 $ ABD İşlem Ücreti'})`;
+};
+window.execTrade=side=>{
+  if(!activeStock)return;
+  const qty=Math.max(1,+$('tmQty').value||1);
+  const sym=activeStock.sym;
+  const isBist=activeStock.mkt==='BIST';
+  const fee=isBist?0:1.5;
+
+  if(side==='BUY'){
+    const cost=(activeStock.price*qty)+fee;
+    if(isBist){
+      if(state.tl<cost)return alert('Yetersiz TL bakiyesi!');
+      state.tl-=cost;
+    }else{
+      if(state.usd<cost)return alert('Yetersiz USD bakiyesi! Önce TL → $ çevirin.');
+      state.usd-=cost;
+    }
+    state.holdings[sym]=(state.holdings[sym]||0)+qty;
+  }else{
+    if((state.holdings[sym]||0)<qty)return alert('Satılacak yeterli hisseniz yok!');
+    const gain=Math.max(0,(activeStock.price*qty)-fee);
+    state.holdings[sym]-=qty;
+    if(isBist)state.tl+=gain;else state.usd+=gain;
+  }
+  saveState();renderWallet();$('tradeModal').style.display='none';
+};
+
+window.openProModal=()=>{$('proModal').style.display='flex';};
+window.activateProDemo=()=>{
+  state.isPro=true;saveState();updateLimitsUI();$('proModal').style.display='none';
+  alert('🎉 Valora PRO aktif edildi! Artık sınırsız soru sorabilir ve grafik fotoğrafı yükleyebilirsiniz.');
+};
+
+window.askAiText=()=>{
+  const q=$('aiQuery').value.trim();
+  if(!q)return;
+  if(!state.isPro&&state.qLeft<=0)return openProModal();
+  if(!state.isPro){state.qLeft--;saveState();updateLimitsUI();}
+
+  const found=stocks.find(s=>q.toUpperCase().includes(s.sym))||stocks[0];
+  const trend=found.chg>=0?'yükseliş ivmesinde ve alıcıların kontrolünde':'kısa vadeli düzeltme bölgesinde';
+  const sup=(found.price*0.95).toFixed(2),res=(found.price*1.07).toFixed(2);
+  const cur=found.mkt==='BIST'?'₺':'$';
+
+  const box=$('aiResp');
+  box.style.display='block';
+  box.innerHTML=`
+    <div style="font-weight:800;color:#a5b4fc;margin-bottom:6px">🤖 Valora AI Teknik Analizi (${found.sym})</div>
+    <div><b>${found.name}</b> şu an <b>${found.price.toFixed(2)} ${cur}</b> seviyesinde ve teknik göstergelere göre ${trend}.</div>
+    <div style="margin-top:6px">• <b>Olası Destek:</b> ${sup} ${cur}<br>• <b>Olası Direnç:</b> ${res} ${cur}</div>
+    <div style="margin-top:6px">Hacim artışı desteklenirse direnç bölgesi test edilebilir; destek altında kapanışlarda ise geri çekilme hızlanabilir.</div>
+    <div class="ytd">⚠️ Yasal Uyarı: Bu içerik yapay zeka tarafından üretilmiş bilgilendirme amaçlı bir analizdir; kesinlikle yatırım tavsiyesi değildir (YTD).</div>
+  `;
+};
+
+window.triggerPhoto=()=>{
+  if(!state.isPro&&state.pLeft<=0)return openProModal();
+  $('chartFile').click();
+};
+
+window.analyzeChartPhoto=inp=>{
+  if(!inp.files||!inp.files[0])return;
+  if(!state.isPro){state.pLeft--;saveState();updateLimitsUI();}
+  const fName=inp.files[0].name;
+  const box=$('aiResp');
+  box.style.display='block';
+  box.innerHTML=`<div style="color:#a5b4fc;font-weight:800">⏳ Grafik görüntüsü (${fName}) yapay zeka tarafından taranıyor...</div>`;
+  setTimeout(()=>{
+    box.innerHTML=`
+      <div style="font-weight:800;color:#10b981;margin-bottom:6px">📸 Grafik Formasyon Analizi Tamamlandı</div>
+      <div>Yüklenen grafikte <b>yükselen kanal ve momentum toparlanması</b> tespit edildi. Mum kapanışları hareketli ortalamanın üzerinde kaldığı sürece yukarı yönlü tepki potansiyeli korunabilir.</div>
+      <div style="margin-top:6px">• <b>Risk Seviyesi:</b> Orta<br>• <b>Kısa Vade Görünüm:</b> Pozitif Eğilimli</div>
+      <div class="ytd">⚠️ Yasal Uyarı: Yüklenen görsel üzerindeki bu yorum bilgilendirme amaçlıdır; kesinlikle yatırım tavsiyesi değildir (YTD).</div>
+    `;
+    inp.value='';
+  },1100);
+};
+
+function renderPortfolioAndLb(){
+  const entries=Object.entries(state.holdings).filter(([,q])=>q>0);
+  $('myHoldings').innerHTML=entries.length?entries.map(([sym,q])=>{
+    const st=stocks.find(s=>s.sym===sym);
+    const val=st?(st.price*q).toFixed(2):'0';
+    const cur=st?.mkt==='BIST'?'₺':'$';
+    return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--brd);font-size:.85rem">
+      <b>${sym} (${q} Adet)</b><span style="color:var(--ok);font-weight:800">${val} ${cur}</span>
+    </div>`;
+  }).join(''):'<div style="color:var(--mut);font-size:.84rem">Henüz portföyünüzde hisse bulunmuyor. Piyasalar sekmesinden alım yapabilirsiniz.</div>';
+
+  const myTot=getPortfolioTotalTL();
+  const rivals=[
+    {name:'Sen (Portföyün)',val:myTot,me:true},
+    {name:'Kaan B.',val:118450},
+    {name:'Zeynep T.',val:112300},
+    {name:'Emir K.',val:106900},
+    {name:'Selin A.',val:101200}
+  ].sort((a,b)=>b.val-a.val);
+
+  $('investorLb').innerHTML=rivals.map((r,i)=>`
+    <div style="display:flex;justify-content:space-between;padding:8px;border-radius:9px;margin-bottom:4px;font-size:.84rem;background:${r.me?'#1e1b4b':'transparent'}">
+      <b>#${i+1} ${r.name}</b>
+      <span style="color:var(--ok);font-weight:800">${r.val.toLocaleString('tr-TR',{maximumFractionDigits:0})} ₺</span>
+    </div>`).join('');
+}
+
+// Canlı Piyasa Fiyat Simülasyonu
+setInterval(()=>{
+  stocks.forEach(s=>{
+    const delta=(Math.random()-0.49)*0.6;
+    s.price=Math.max(5,+(s.price*(1+delta/100)).toFixed(2));
+    s.chg=+(s.chg+delta*0.3).toFixed(2);
+  });
+  renderStocks();
+  renderWallet();
+},3500);
+
+updateLimitsUI();
+renderWallet();
+renderStocks();
+</script>
+</body>
+</html>
