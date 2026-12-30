@@ -65,6 +65,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding-bot
   <div class="wallet">
     <div class="w-top"><span>Toplam Portföy Değeri</span><button class="fx-btn" onclick="convertFx()">⇄ TL / $ Çevir</button></div>
     <div class="w-bal" id="totVal">100.000,00 ₺</div>
+        <div id="totPnlBadge" style="font-size:.82rem;font-weight:800;margin-bottom:8px;color:var(--ok)">Kâr / Zarar: +0,00 ₺ (%0.00)</div>
+
     <div class="w-sub">
       <div class="w-chip"><small style="color:var(--mut);display:block">TL Nakit</small><b id="tlCash">100.000 ₺</b></div>
       <div class="w-chip"><small style="color:var(--mut);display:block">USD Nakit</small><b id="usdCash">0,00 $</b></div>
@@ -304,14 +306,19 @@ function getPortfolioTotalTL() {
   }
   return total;
 }
-
 function renderWallet() {
   var tot = getPortfolioTotalTL();
+  var pnl = tot - 100000;
+  var pnlPct = (pnl / 100000) * 100;
   el('totVal').textContent = tot.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₺';
   el('tlCash').textContent = state.tl.toLocaleString('tr-TR', {maximumFractionDigits:0}) + ' ₺';
   el('usdCash').textContent = state.usd.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' $';
+  if (el('totPnlBadge')) {
+    var sign = pnl >= 0 ? '+' : '';
+    el('totPnlBadge').textContent = 'Kâr / Zarar: ' + sign + pnl.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₺ (' + sign + pnlPct.toFixed(2) + '%)';
+    el('totPnlBadge').style.color = pnl >= 0 ? 'var(--ok)' : 'var(--bad)';
+  }
 }
-
 function renderStocks() {
   var q = (el('mktSearch') ? el('mktSearch').value.trim().toUpperCase() : '');
   var list = stocks.filter(function(s) {
