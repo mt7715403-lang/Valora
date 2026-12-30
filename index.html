@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Valora • Akıllı Borsa & Yapay Zeka Analisti</title>
 <script type="text/javascript" src="https://tradingview.com"></script>
+<script>
+['app','auth'].forEach(function(m){
+  var s=document.createElement('script');
+  s.src=['https://www.gstatic','com/firebasejs/10.12.2/firebase-'+m+'-compat.js'].join('.');
+  document.head.appendChild(s);
+});
+</script>
 <style>
 :root{--bg:#090d16;--card:#121826;--card2:#1a2234;--txt:#f8fafc;--mut:#94a3b8;--pri:#6366f1;--ok:#10b981;--bad:#ef4444;--wrn:#f59e0b;--brd:#263044}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -56,10 +63,28 @@ header{display:flex;justify-content:space-between;align-items:center;padding-bot
 </head>
 <body>
 <div class="wrap">
+  <div id="authScreen" style="position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px">
+  <div style="background:var(--card);border:1px solid var(--pri);border-radius:22px;padding:24px 18px;max-width:400px;width:100%;text-align:center">
+    <div style="font-size:2rem;font-weight:900;margin-bottom:4px">◈ Valora<b style="color:var(--pri)">.</b></div>
+    <p style="font-size:.82rem;color:var(--mut);margin:0 0 18px">100.000 ₺ sanal bakiye ile BIST, ABD Borsası, Fon ve Kripto dünyasına adım at.</p>
+    <button onclick="loginGoogle()" style="width:100%;padding:13px;border-radius:12px;border:none;background:#fff;color:#0f172a;font-weight:800;font-size:.9rem;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px">
+      <b style="color:#4285F4;font-size:1.1rem">G</b> Google ile Giriş Yap
+    </button>
+    <button onclick="loginGuest()" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--brd);background:var(--card2);color:#fff;font-weight:800;font-size:.85rem;cursor:pointer">
+      📱 Hesapsız Hızlı Başla (iOS / Web)
+    </button>
+    <div id="authErr" style="color:var(--bad);font-size:.76rem;margin-top:10px;display:none"></div>
+  </div>
+</div>
+
 <header>
   <div class="logo">◈ Valora<b>.</b></div>
-  <button class="pro-pill" id="topProBtn" onclick="openProModal()">⚡ Valora PRO</button>
+  <div style="display:flex;align-items:center;gap:6px">
+    <button class="pro-pill" id="topProBtn" onclick="openProModal()">⚡ Valora PRO</button>
+    <button id="logoutBtn" onclick="logoutUser()" style="display:none;background:var(--card2);border:1px solid var(--brd);color:var(--mut);padding:5px 9px;border-radius:99px;font-size:.72rem;font-weight:800;cursor:pointer">Çıkış</button>
+  </div>
 </header>
+
 
 <div id="tabMarket">
   <div class="wallet">
@@ -771,6 +796,61 @@ setInterval(function() {
 updateLimitsUI();
 renderWallet();
 renderStocks();
+  var fbConfig = {
+  apiKey: "AIzaSyBQffXER-PmF4hXpHgEqWFHEFP8VnzIxbE",
+  authDomain: ["valora-3a551", "firebaseapp", "com"].join("."),
+  projectId: "valora-3a551",
+  storageBucket: ["valora-3a551", "firebasestorage", "app"].join("."),
+  messagingSenderId: "764207561950",
+  appId: "1:764207561950:web:d72f4aa3a90b222005d64"
+};
+
+function initValoraAuth() {
+  if (typeof firebase === 'undefined') { setTimeout(initValoraAuth, 250); return; }
+  if (!firebase.apps.length) firebase.initializeApp(fbConfig);
+  var auth = firebase.auth();
+
+  window.loginGoogle = function() {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch(function(err) {
+      el('authErr').style.display = 'block';
+      el('authErr').textContent = 'Giriş hatası: ' + err.message;
+    });
+  };
+
+  window.logoutUser = function() {
+    localStorage.removeItem('valora_guest');
+    auth.signOut().finally(function() {
+      el('authScreen').style.display = 'flex';
+      el('logoutBtn').style.display = 'none';
+    });
+  };
+
+  auth.onAuthStateChanged(function(user) {
+    if (user) {
+      el('authScreen').style.display = 'none';
+      el('logoutBtn').style.display = 'inline-block';
+      if (!state.nick && user.displayName) {
+        state.nick = user.displayName;
+        saveState();
+      }
+    } else if (localStorage.getItem('valora_guest') === '1') {
+      el('authScreen').style.display = 'none';
+      el('logoutBtn').style.display = 'inline-block';
+    } else {
+      el('authScreen').style.display = 'flex';
+    }
+  });
+}
+
+function loginGuest() {
+  localStorage.setItem('valora_guest', '1');
+  el('authScreen').style.display = 'none';
+  el('logoutBtn').style.display = 'inline-block';
+}
+
+initValoraAuth();
+
 </script>
 </body>
 </html>
