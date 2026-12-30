@@ -502,18 +502,68 @@ function execTrade(side) {
 
 function openProModal() { el('proModal').style.display = 'flex'; }
 function activateProDemo() { state.isPro = true; saveState(); updateLimitsUI(); closePro(); alert('Valora PRO aktif edildi!'); }
-
 function askAiText() {
   var q = el('aiQuery').value.trim();
   if (!q) return;
   if (!state.isPro && state.qLeft <= 0) return openProModal();
   if (!state.isPro) { state.qLeft--; saveState(); updateLimitsUI(); }
-  var found = stocks.find(function(s) { return q.toUpperCase().indexOf(s.sym) !== -1; }) || stocks[0];
-  var cur = isTL(found) ? '₺' : '$';
+
+  var upQ = q.toUpperCase();
   var box = el('aiResp');
   box.style.display = 'block';
-  box.textContent = '🤖 ' + found.sym + ' (' + found.name + ') Analizi: Güncel fiyat ' + fmtPrice(found.price) + ' ' + cur + '. Yıllık ortalama büyüme hızı %' + Math.round(found.cagr * 100) + '. Destek: ' + fmtPrice(found.price * 0.95) + ' ' + cur + ', Direnç: ' + fmtPrice(found.price * 1.07) + ' ' + cur + '. (YTD)';
+  box.innerHTML = '⏳ <b>Valora AI</b> piyasa verilerini ve portföyünü analiz ediyor...';
+
+  setTimeout(function() {
+    // 1. PORTFÖY YORUMU İSTENİRSE
+    if (upQ.indexOf('PORTFÖY') !== -1 || upQ.indexOf('PORTFOY') !== -1 || upQ.indexOf('DURUM') !== -1) {
+      var tot = getPortfolioTotalTL();
+      var cashRatio = ((state.tl + state.usd * USD_RATE) / tot) * 100;
+      var holdCount = Object.keys(state.holdings).filter(function(k) { return state.holdings[k].qty > 0; }).length;
+      var advice = cashRatio > 70
+        ? 'Portföyünün %' + cashRatio.toFixed(0) + ' kısmı nakitte bekliyor. Enflasyona karşı korunmak için BIST veya Fonlar sekmesinden kademeli alım düşünebilirsin.'
+        : (holdCount < 2
+          ? 'Tek varlığa yoğunlaşmış görünüyorsun. Riski dağıtmak için farklı sektörlerden en az 3 farklı hisse veya fon eklemen daha sağlıklı olur.'
+          : 'Varlık dağılımın dengeli görünüyor (' + holdCount + ' farklı varlık). Kâr al seviyelerini takip etmeye devam et.');
+      box.innerHTML = '🤖 <b>Kişisel Portföy Analizi:</b><br>• Toplam Değer: <b>' + tot.toLocaleString('tr-TR', {maximumFractionDigits:0}) + ' ₺</b><br>• Nakit Oranı: <b>%' + cashRatio.toFixed(0) + '</b><br>• AI Tavsiyesi: ' + advice + ' <i>(YTD)</i>';
+      return;
+    }
+
+    // 2. ÖNERİ / NE ALAYIM İSTENİRSE
+    if (upQ.indexOf('ÖNER') !== -1 || upQ.indexOf('ONER') !== -1 || upQ.indexOf('NE AL') !== -1 || upQ.indexOf('YÜKSEL') !== -1) {
+      var top3 = stocks.slice().sort(function(a, b) { return b.chg - a.chg; }).slice(0, 3);
+      var listHtml = top3.map(function(s, i) {
+        var cur = isTL(s) ? '₺' : '$';
+        return (i + 1) + '. <b>' + s.sym + '</b> (' + fmtPrice(s.price) + ' ' + cur + ') → Günlük <b>+%' + s.chg.toFixed(2) + '</b>';
+      }).join('<br>');
+      box.innerHTML = '🚀 <b>Günün En Güçlü Trendleri (Momentum Taraması):</b><br>' + listHtml + '<br><small style="color:var(--mut)">Not: Yüksek momentumlu varlıklarda kademeli alım stratejisi önerilir. (YTD)</small>';
+      return;
+    }
+
+    // 3. BELİRLİ BİR HİSSE / FON / COİN ANALİZİ
+    var found = stocks.find(function(s) {
+      return upQ.indexOf(s.sym) !== -1 || upQ.indexOf(s.name.toUpperCase().split(' ')[0]) !== -1;
+    });
+
+    if (!found) {
+      box.innerHTML = '🤖 <b>Valora AI Asistan:</b><br>Sorunu tam eşleştiremedim. Şunları deneyebilirsin:<br>• Hisse/Fon kodu yaz: <b>"THYAO"</b>, <b>"AFT"</b>, <b>"BTC"</b><br>• Portföyünü sor: <b>"Portföyümü yorumla"</b><br>• Fırsat ara: <b>"Ne alayım?"</b>';
+      return;
+    }
+
+    var cur = isTL(found) ? '₺' : '$';
+    var y1Pct = (((found.price - found.p1Y[0]) / found.p1Y[0]) * 100).toFixed(1);
+    var trend = found.chg >= 1.5 ? 'Güçlü Yükseliş (Boğa)' : (found.chg >= 0 ? 'Yatay / Pozitif' : 'Düzeltme / Baskılı');
+    var rsiSim = Math.min(82, Math.max(28, Math.round(52 + found.chg * 4.5)));
+    var signal = rsiSim > 70 ? 'Aşırı Alım (Kâr Satışı Gelebilir)' : (rsiSim < 38 ? 'Dip Bölgesi (Alım Fırsatı Olabilir)' : 'Nötr / Trend Takibi');
+
+    box.innerHTML = '📊 <b>' + found.sym + ' (' + found.name + ') Teknik Raporu:</b><br>' +
+      '• Anlık Fiyat: <b>' + fmtPrice(found.price) + ' ' + cur + '</b> (1Y Getiri: <b>+%' + y1Pct + '</b>)<br>' +
+      '• Trend & RSI (' + rsiSim + '): <b>' + trend + '</b> — ' + signal + '<br>' +
+      '• Kritik Destek: <b>' + fmtPrice(found.price * 0.94) + ' ' + cur + '</b> | Direnç: <b>' + fmtPrice(found.price * 1.08) + ' ' + cur + '</b><br>' +
+      '<small style="color:var(--mut)">Simülasyon verilerine dayalı yapay zeka yorumudur. (YTD)</small>';
+  }, 650);
 }
+
+  
 
 function triggerPhoto() { if (!state.isPro && state.pLeft <= 0) return openProModal(); el('chartFile').click(); }
 
