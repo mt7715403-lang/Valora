@@ -299,10 +299,10 @@ function renderStocks(){
         </div>
       </div>
       <div class="s-right">
-        '<div class="s-price">' + s.price.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ' + cur + '</div>' +
-        '<div class="s-chg ' + cls + '">' + sign + s.chg.toFixed(2) + '%</div>' +
-      '</div>' +
-    '</div>';
+      <div class="s-price">${s.price.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})} ${cur}</div>
+<div class="s-chg ${cls}">${sign}${s.chg.toFixed(2)}%</div>
+</div>
+ </div>`;    
   }).join('');
 }
 
