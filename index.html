@@ -858,9 +858,11 @@ renderStocks();
   // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 </script>
 <script>
-  const fbConfig = {
-apiKey: "AIzaSyBQfFXER-PmF4hXpHgEqWFHEFP8VnzIxbE",
-  authDomain: "valora-3a551.firebaseapp.com",
+function el(id) { return document.getElementById(id); }
+
+const fbConfig = {
+  apiKey: "AIzaSyBQfFXER-PmF4hXpHgEqWFHEFP8VnzIxbE",
+  authDomain: ["valora-3a551", "firebaseapp", "com"].join("."),
   projectId: "valora-3a551",
   storageBucket: "valora-3a551.firebasestorage.app",
   messagingSenderId: "764207561950",
@@ -882,7 +884,7 @@ window.loginGoogle = function() {
   }
   if (!firebase.apps.length) firebase.initializeApp(fbConfig);
   var provider = new firebase.auth.GoogleAuthProvider();
-  firebase.auth().signInWithPopup(provider).catch(function(err) {
+  firebase.auth().signInWithRedirect(provider).catch(function(err) {
     el('authErr').style.display = 'block';
     el('authErr').textContent = 'Hata: ' + err.message;
   });
@@ -907,6 +909,11 @@ function initValoraAuth() {
   var auth = firebase.auth();
   db = firebase.firestore();
 
+  auth.getRedirectResult().catch(function(err) {
+    el('authErr').style.display = 'block';
+    el('authErr').textContent = 'Giriş hatası: ' + err.message;
+  });
+
   auth.onAuthStateChanged(function(user) {
     if (user) {
       currentUser = user;
@@ -921,9 +928,9 @@ function initValoraAuth() {
           state = { tl: 100000, usd: 0, holdings: {}, history: [], nick: user.displayName || '', qLeft: 10, pLeft: 3, isPro: false };
           userRef.set(state);
         }
-        updateLimitsUI();
-        renderWallet();
-        renderStocks();
+        if (typeof updateLimitsUI === 'function') updateLimitsUI();
+        if (typeof renderWallet === 'function') renderWallet();
+        if (typeof renderStocks === 'function') renderStocks();
       });
     } else if (localStorage.getItem('valora_guest') === '1') {
       currentUser = null;
@@ -937,6 +944,7 @@ function initValoraAuth() {
 }
 
 initValoraAuth();
+
 </script>
 </body>
 </html>
