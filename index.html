@@ -6,7 +6,7 @@
 <title>Valora • Akıllı Borsa & Yapay Zeka Analisti</title>
 <script type="text/javascript" src="https://tradingview.com"></script>
 <script>
-['app','auth'].forEach(function(m){
+['app','auth','firestore'].forEach(function(m){
   var s=document.createElement('script');
   s.src=['https://www.gstatic','com/firebasejs/10.12.2/firebase-'+m+'-compat.js'].join('.');
   document.head.appendChild(s);
@@ -325,9 +325,18 @@ function renderTradingViewChart(st, tf) {
     '<text x="12" y="24" fill="#94a3b8" font-size="11" font-weight="bold">' + st.sym + ' • Geçmiş Trend (' + tf + ')</text>' +
     '<text x="12" y="200" fill="' + col + '" font-size="11" font-weight="bold">En Düşük: ' + fmtPrice(min) + ' ₺  |  En Yüksek: ' + fmtPrice(max) + ' ₺</text>' +
     '</svg>';
+  var currentUser = null;
+var db = null;
+
+function saveState() {
+  if (currentUser && db) {
+    db.collection('users').doc(currentUser.uid).set(state, { merge: true });
+  } else {
+    localStorage.setItem('valora_v4', JSON.stringify(state));
+  }
 }
-function saveState() { localStorage.setItem('valora_v4', JSON.stringify(state)); }
-function closeTrade() { el('tradeModal').style.display = 'none'; }
+
+  function closeTrade() { el('tradeModal').style.display = 'none'; }
 function closeFx() { el('fxModal').style.display = 'none'; }
 function closePro() { el('proModal').style.display = 'none'; }
 
@@ -852,9 +861,10 @@ const fbConfig = {
 };
 
 function initValoraAuth() {
-  if (typeof firebase === 'undefined') { setTimeout(initValoraAuth, 250); return; }
+  if (typeof firebase === 'undefined' || !firebase.firestore) { setTimeout(initValoraAuth, 250); return; }
   if (!firebase.apps.length) firebase.initializeApp(fbConfig);
   var auth = firebase.auth();
+  db = firebase.firestore();
 
   window.loginGoogle = function() {
     var provider = new firebase.auth.GoogleAuthProvider();
@@ -866,6 +876,7 @@ function initValoraAuth() {
 
   window.logoutUser = function() {
     localStorage.removeItem('valora_guest');
+    currentUser = null;
     auth.signOut().finally(function() {
       el('authScreen').style.display = 'flex';
       el('logoutBtn').style.display = 'none';
@@ -874,20 +885,33 @@ function initValoraAuth() {
 
   auth.onAuthStateChanged(function(user) {
     if (user) {
+      currentUser = user;
       el('authScreen').style.display = 'none';
       el('logoutBtn').style.display = 'inline-block';
-      if (!state.nick && user.displayName) {
-        state.nick = user.displayName;
-        saveState();
-      }
+
+      var userRef = db.collection('users').doc(user.uid);
+      userRef.get().then(function(doc) {
+        if (doc.exists) {
+          state = Object.assign(state, doc.data());
+        } else {
+          state = { tl: 100000, usd: 0, holdings: {}, history: [], nick: user.displayName || '', qLeft: 10, pLeft: 3, isPro: false };
+          userRef.set(state);
+        }
+        updateLimitsUI();
+        renderWallet();
+        renderStocks();
+      });
     } else if (localStorage.getItem('valora_guest') === '1') {
+      currentUser = null;
       el('authScreen').style.display = 'none';
       el('logoutBtn').style.display = 'inline-block';
     } else {
+      currentUser = null;
       el('authScreen').style.display = 'flex';
     }
   });
 }
+
 
 function loginGuest() {
   localStorage.setItem('valora_guest', '1');
