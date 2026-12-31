@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Valora • Akıllı Borsa & Yapay Zeka Analisti</title>
 <script type="text/javascript" src="https://tradingview.com"></script>
+  <script>
+window.onerror = function(msg, url, line) {
+  alert('HATA SATIRI ' + line + ': ' + msg);
+};
+</script>
+
 <script>
 ['app','auth','firestore'].forEach(function(m){
   var s=document.createElement('script');
