@@ -961,7 +961,7 @@ window.loginGoogle = function() {
   if (!firebase.apps.length) firebase.initializeApp(fbConfig);
   var provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-  firebase.auth().signInWithRedirect(provider).catch(function(err) {
+    firebase.auth().signInWithPopup(provider).catch(function(err) {
     el('authErr').style.display = 'block';
     el('authErr').textContent = 'Hata: ' + err.message;
   });
