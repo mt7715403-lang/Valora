@@ -837,12 +837,61 @@ function renderPortfolioAndLb() {
   }).join('');
 }
 
+function fetchLiveMarket() {
+  var map = {
+    'BTCUSDT': 'BTC',
+    'ETHUSDT': 'ETH',
+    'SOLUSDT': 'SOL',
+    'PAXGUSDT': 'XAU'
+  };
+  var syms = encodeURIComponent('["BTCUSDT","ETHUSDT","SOLUSDT","PAXGUSDT","USDTTRY"]');
+   fetch(['https://api.binance', 'com/api/v3/ticker/24hr?symbols='].join('.') + syms)
+  .then(function(r) { return r.json(); })
+    .then(function(arr) {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function(item) {
+        if (item.symbol === 'USDTTRY') {
+          var liveUsd = parseFloat(item.lastPrice);
+          if (liveUsd > 10) USD_RATE = +liveUsd.toFixed(2);
+          return;
+        }
+        var localSym = map[item.symbol];
+        if (!localSym) return;
+        var st = stocks.find(function(x) { return x.sym === localSym; });
+        if (st) {
+          st.price = +parseFloat(item.lastPrice).toFixed(2);
+          st.chg = +parseFloat(item.priceChangePercent).toFixed(2);
+          st.p1G[st.p1G.length - 1] = st.price;
+          if (localSym === 'XAU') {
+            var xag = stocks.find(function(x) { return x.sym === 'XAG'; });
+            if (xag) {
+              xag.price = +(st.price / 84.5).toFixed(2);
+              xag.chg = st.chg;
+              xag.p1G[xag.p1G.length - 1] = xag.price;
+            }
+          }
+        }
+      });
+      renderStocks();
+      renderWallet();
+      if (activeStock && el('tradeModal').style.display === 'flex') {
+        updateTradeTotal();
+        updatePosBox();
+      }
+    })
+    .catch(function() {});
+}
+
+fetchLiveMarket();
+setInterval(fetchLiveMarket, 5000);
+
 setInterval(function() {
   stocks.forEach(function(s) {
-    var delta = (Math.random() - 0.49) * 0.5;
+    if (s.mkt === 'CRYPTO') return;
+    var delta = (Math.random() - 0.49) * 0.35;
     var dec = s.price < 2 ? 4 : 2;
     s.price = Math.max(0.01, +(s.price * (1 + delta / 100)).toFixed(dec));
-    s.chg = +(s.chg + delta * 0.25).toFixed(2);
+    s.chg = +(s.chg + delta * 0.2).toFixed(2);
     s.p1G[s.p1G.length - 1] = s.price;
   });
   renderStocks();
@@ -851,7 +900,7 @@ setInterval(function() {
     updateTradeTotal();
     updatePosBox();
   }
-}, 3500);
+}, 4000);
 
 updateLimitsUI();
 renderWallet();
