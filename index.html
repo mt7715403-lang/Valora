@@ -960,6 +960,7 @@ window.loginGoogle = function() {
   }
   if (!firebase.apps.length) firebase.initializeApp(fbConfig);
   var provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
   firebase.auth().signInWithRedirect(provider).catch(function(err) {
     el('authErr').style.display = 'block';
     el('authErr').textContent = 'Hata: ' + err.message;
@@ -969,6 +970,11 @@ window.loginGoogle = function() {
 window.logoutUser = function() {
   localStorage.removeItem('valora_guest');
   currentUser = null;
+  var today = new Date().toLocaleDateString('tr-TR');
+  state = { tl: 100000, usd: 0, holdings: {}, history: [], nick: '', qLeft: 10, pLeft: 3, isPro: false, lastReset: today };
+  if (typeof updateLimitsUI === 'function') updateLimitsUI();
+  if (typeof renderWallet === 'function') renderWallet();
+  if (typeof renderStocks === 'function') renderStocks();
   if (typeof firebase !== 'undefined' && firebase.auth) {
     firebase.auth().signOut();
   }
@@ -991,6 +997,7 @@ function initValoraAuth() {
   });
 
   auth.onAuthStateChanged(function(user) {
+    var today = new Date().toLocaleDateString('tr-TR');
     if (user) {
       currentUser = user;
       el('authScreen').style.display = 'none';
@@ -999,9 +1006,16 @@ function initValoraAuth() {
       var userRef = db.collection('users').doc(user.uid);
       userRef.get().then(function(doc) {
         if (doc.exists) {
-          state = Object.assign(state, doc.data());
+          var data = doc.data();
+          state = Object.assign({ tl: 100000, usd: 0, holdings: {}, history: [], nick: '', qLeft: 10, pLeft: 3, isPro: false }, data);
+          if (state.lastReset !== today) {
+            state.qLeft = 10;
+            state.pLeft = 3;
+            state.lastReset = today;
+            userRef.set(state, { merge: true });
+          }
         } else {
-          state = { tl: 100000, usd: 0, holdings: {}, history: [], nick: user.displayName || '', qLeft: 10, pLeft: 3, isPro: false };
+          state = { tl: 100000, usd: 0, holdings: {}, history: [], nick: user.displayName || '', qLeft: 10, pLeft: 3, isPro: false, lastReset: today };
           userRef.set(state);
         }
         if (typeof updateLimitsUI === 'function') updateLimitsUI();
@@ -1010,6 +1024,13 @@ function initValoraAuth() {
       });
     } else if (localStorage.getItem('valora_guest') === '1') {
       currentUser = null;
+      if (state.lastReset !== today) {
+        state.qLeft = 10;
+        state.pLeft = 3;
+        state.lastReset = today;
+        if (typeof saveState === 'function') saveState();
+      }
+      if (typeof updateLimitsUI === 'function') updateLimitsUI();
       el('authScreen').style.display = 'none';
       el('logoutBtn').style.display = 'inline-block';
     } else {
@@ -1017,6 +1038,8 @@ function initValoraAuth() {
       el('authScreen').style.display = 'flex';
     }
   });
+}
+
 }
 
 initValoraAuth();
