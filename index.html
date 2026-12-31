@@ -120,6 +120,20 @@ header{display:flex;justify-content:space-between;align-items:center;padding-bot
 </div>
 
 <div id="tabPort" style="display:none">
+    <div class="box" style="background:linear-gradient(135deg,#1e1b4b,#0f172a);border-color:#4338ca">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div>
+        <div style="font-size:.7rem;color:#a5b4fc;font-weight:800">VALORA YATIRIMCI RÜTBESİ</div>
+        <div id="rankTitle" style="font-size:1.05rem;font-weight:900;color:#fff;margin-top:2px">🌱 Çaylak Yatırımcı</div>
+      </div>
+      <div id="rankNextTxt" style="font-size:.72rem;font-weight:800;color:var(--ok);text-align:right">Hedef: 100.000 ₺</div>
+    </div>
+    <div style="height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-bottom:10px">
+      <div id="rankBar" style="width:15%;height:100%;background:linear-gradient(90deg,#6366f1,#10b981);transition:width .4s"></div>
+    </div>
+    <div id="badgeList" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  </div>
+
   <div class="sec-title"><span>📊 Portföy Dağılımı</span></div>
   <div class="ai-box" style="margin-bottom:12px"><div id="distBar" style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:#090d16;margin-bottom:8px"></div><div id="distLabels" style="display:flex;flex-wrap:wrap;gap:8px;font-size:.74rem;color:var(--mut)"></div></div>
   <div class="sec-title"><span>💼 Portföyüm & Kâr/Zarar</span></div>
@@ -706,6 +720,36 @@ function analyzeChartPhoto(inp) {
 }
 
 function renderPortfolioAndLb() {
+    var totNow = getPortfolioTotalTL();
+  var ranks = [
+    {min: 0, max: 100000, name: '🌱 Çaylak Yatırımcı'},
+    {min: 100000, max: 150000, name: '📈 Piyasa Stratejisti'},
+    {min: 150000, max: 175000, name: '🐺 Borsa Kurdu'},
+    {min: 175000, max: 200000, name: '💎 Usta Trader'},
+    {min: 200000, max: 500000, name: '🐋 Valora Balinası'}
+  ];
+  var curR = ranks[0];
+  for (var ri = 0; ri < ranks.length; ri++) { if (totNow >= ranks[ri].min) curR = ranks[ri]; }
+  if (el('rankTitle')) {
+    el('rankTitle').textContent = curR.name;
+    var pctR = Math.min(100, Math.max(8, ((totNow - curR.min) / (curR.max - curR.min)) * 100));
+    el('rankBar').style.width = pctR.toFixed(0) + '%';
+    var rem = Math.max(0, curR.max - totNow);
+    el('rankNextTxt').textContent = rem > 0 ? 'Sonraki: +' + rem.toLocaleString('tr-TR', {maximumFractionDigits:0}) + ' ₺' : '👑 Zirve Rütbe!';
+
+    var hCnt = Object.keys(state.holdings).filter(function(k) { return state.holdings[k].qty > 0; }).length;
+    var txCnt = state.history ? state.history.length : 0;
+    var badges = [
+      {ok: txCnt >= 1, txt: '⚡ İlk Hamle'},
+      {ok: hCnt >= 3, txt: '🛡️ Sepet Ustası'},
+      {ok: totNow > 100000, txt: '💚 Kâra Geçti'},
+      {ok: txCnt >= 5, txt: '🔥 Aktif Trader'}
+    ];
+    el('badgeList').innerHTML = badges.map(function(b) {
+      return '<span style="font-size:.7rem;font-weight:800;padding:4px 8px;border-radius:8px;border:1px solid ' + (b.ok ? 'var(--ok)' : 'var(--brd)') + ';background:' + (b.ok ? 'rgba(16,185,129,.15)' : '#0b0e14') + ';color:' + (b.ok ? '#fff' : 'var(--mut)') + '">' + b.txt + '</span>';
+    }).join('');
+  }
+
   if (state.nick && el('nickInp')) el('nickInp').value = state.nick;
 
   var tlVal = state.tl, usdVal = state.usd * USD_RATE, bistVal = 0, usVal = 0, cryVal = 0, fundVal = 0;
