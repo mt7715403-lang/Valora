@@ -860,28 +860,44 @@ const fbConfig = {
   measurementId: "G-Z1QK66TWJY"
 };
 
+window.loginGuest = function() {
+  localStorage.setItem('valora_guest', '1');
+  el('authScreen').style.display = 'none';
+  el('logoutBtn').style.display = 'inline-block';
+};
+
+window.loginGoogle = function() {
+  if (typeof firebase === 'undefined' || !firebase.auth) {
+    el('authErr').style.display = 'block';
+    el('authErr').textContent = 'Sistem yükleniyor, 2 saniye bekleyip tekrar basın...';
+    return;
+  }
+  if (!firebase.apps.length) firebase.initializeApp(fbConfig);
+  var provider = new firebase.auth.GoogleAuthProvider();
+  firebase.auth().signInWithPopup(provider).catch(function(err) {
+    el('authErr').style.display = 'block';
+    el('authErr').textContent = 'Hata: ' + err.message;
+  });
+};
+
+window.logoutUser = function() {
+  localStorage.removeItem('valora_guest');
+  currentUser = null;
+  if (typeof firebase !== 'undefined' && firebase.auth) {
+    firebase.auth().signOut();
+  }
+  el('authScreen').style.display = 'flex';
+  el('logoutBtn').style.display = 'none';
+};
+
 function initValoraAuth() {
-  if (typeof firebase === 'undefined' || !firebase.firestore) { setTimeout(initValoraAuth, 250); return; }
+  if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) {
+    setTimeout(initValoraAuth, 300);
+    return;
+  }
   if (!firebase.apps.length) firebase.initializeApp(fbConfig);
   var auth = firebase.auth();
   db = firebase.firestore();
-
-  window.loginGoogle = function() {
-    var provider = new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).catch(function(err) {
-      el('authErr').style.display = 'block';
-      el('authErr').textContent = 'Giriş hatası: ' + err.message;
-    });
-  };
-
-  window.logoutUser = function() {
-    localStorage.removeItem('valora_guest');
-    currentUser = null;
-    auth.signOut().finally(function() {
-      el('authScreen').style.display = 'flex';
-      el('logoutBtn').style.display = 'none';
-    });
-  };
 
   auth.onAuthStateChanged(function(user) {
     if (user) {
@@ -912,15 +928,7 @@ function initValoraAuth() {
   });
 }
 
-
-function loginGuest() {
-  localStorage.setItem('valora_guest', '1');
-  el('authScreen').style.display = 'none';
-  el('logoutBtn').style.display = 'inline-block';
-}
-
 initValoraAuth();
-
 </script>
 </body>
 </html>
