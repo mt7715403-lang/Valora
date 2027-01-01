@@ -3,196 +3,370 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Valora • Akıllı Borsa & Sanal Yatırım</title>
+  <title>Valora • Akıllı Borsa & Yapay Zeka Analisti</title>
   <style>
+    :root { --bg: #090b10; --card: #121622; --card2: #181d2d; --border: #232a3d; --blue: #3b82f6; --green: #10b981; --red: #ef4444; --text: #f3f4f6; --muted: #8b949e; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0b0e14; color: #f3f4f6; padding: 16px; max-width: 600px; margin: 0 auto; }
-    .card { background: #131722; border: 1px solid #222838; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .logo { font-size: 20px; font-weight: 800; color: #fff; }
-    .logo span { color: #3b82f6; }
-    .badge { background: #1e293b; color: #60a5fa; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-    .balance-title { font-size: 12px; color: #9ca3af; }
-    .balance-val { font-size: 28px; font-weight: 800; margin: 4px 0; }
-    .sub-balances { display: flex; gap: 16px; font-size: 13px; color: #d1d5db; margin-top: 8px; padding-top: 8px; border-top: 1px solid #1f2937; }
-    .market-bar { display: flex; justify-content: space-between; align-items: center; background: #181e2c; padding: 12px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #263044; }
-    .btn-toggle { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .stock-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #181e2c; border-radius: 10px; margin-bottom: 8px; cursor: pointer; border: 1px solid transparent; }
-    .stock-item.selected { border-color: #3b82f6; background: #1b2436; }
-    .stock-sym { font-weight: 700; font-size: 15px; }
-    .stock-name { font-size: 12px; color: #9ca3af; }
-    .stock-price { font-weight: 700; font-size: 15px; text-align: right; }
-    .trade-box input { width: 100%; padding: 10px; background: #0b0e14; border: 1px solid #2d3748; color: #fff; border-radius: 8px; margin-top: 6px; margin-bottom: 10px; font-size: 15px; }
-    .quick-qty { display: flex; gap: 6px; margin-bottom: 12px; }
-    .quick-qty button { flex: 1; background: #1f2937; color: #d1d5db; border: 1px solid #374151; padding: 7px; border-radius: 6px; font-size: 12px; cursor: pointer; }
-    .action-btns { display: flex; gap: 10px; }
-    .btn-buy { flex: 1; background: #10b981; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; }
-    .btn-sell { flex: 1; background: #ef4444; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; }
-    .list-row { display: flex; justify-content: space-between; align-items: center; background: #181e2c; padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; }
-    .btn-cancel { background: #374151; color: #fff; border: none; padding: 5px 9px; border-radius: 6px; font-size: 11px; cursor: pointer; }
-    .section-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 540px; margin: 0 auto; padding-bottom: 40px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 14px; }
+    .brand { font-size: 21px; font-weight: 800; letter-spacing: -0.5px; }
+    .brand span { color: var(--blue); }
+    .pro-pill { background: linear-gradient(135deg, #2563eb, #7c3aed); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .big-num { font-size: 28px; font-weight: 800; margin: 4px 0; }
+    .cash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .cash-box { background: var(--card2); padding: 10px; border-radius: 10px; }
+    .seans-box { background: #141a29; border: 1px solid #26324d; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+    .btn-sm { background: #2563eb; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+    .tab { flex: 1; text-align: center; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 9px 6px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .asset-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; background: var(--card2); border-radius: 12px; margin-bottom: 8px; cursor: pointer; border: 1px solid transparent; }
+    .asset-row.active { border-color: var(--blue); background: #1b2338; }
+    .signal-pill { background: rgba(16,185,129,0.15); color: var(--green); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; }
+    .power-bar { height: 6px; background: var(--red); border-radius: 4px; overflow: hidden; margin: 8px 0; }
+    .power-fill { height: 100%; background: var(--green); width: 65%; }
+    input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: #fff; padding: 11px; border-radius: 10px; font-size: 15px; margin: 6px 0 10px; }
+    .lot-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .lot-btns button { background: var(--card2); border: 1px solid var(--border); color: var(--text); padding: 7px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .trade-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-buy { background: var(--green); color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .btn-sell { background: var(--red); color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .item-card { background: var(--card2); padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; }
+    .btn-cancel { background: #374151; color: #fff; border: none; padding: 4px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+    .ai-box { background: linear-gradient(180deg, #141a2b 0%, #121622 100%); border: 1px solid #293556; }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <div class="logo">◈ Valora<span>.</span></div>
-    <div class="badge">⚡ Sanal Borsa</div>
+  <div class="topbar">
+    <div class="brand">◈ Valora<span>.</span></div>
+    <div class="pro-pill">⚡ Valora PRO</div>
   </div>
 
+  <!-- Portföy Kartı -->
   <div class="card">
-    <div class="balance-title">Toplam Portföy Değeri</div>
-    <div class="balance-val" id="total-portfolio-val">100.000,00 ₺</div>
-    <div style="font-size: 13px;" id="total-pnl">Kâr / Zarar: +0,00 ₺ (%0.00)</div>
-    <div class="sub-balances">
-      <div>TL Nakit: <strong id="cash-balance">100.000,00 ₺</strong></div>
-      <div>Hisse Değeri: <strong id="stock-value">0,00 ₺</strong></div>
+    <div class="flex-between">
+      <span class="muted">Toplam Portföy Değeri</span>
+      <button class="btn-sm" style="background:#1e293b; font-size:11px;" onclick="convertQuickUSD()">⇄ 10.000 ₺ → $</button>
+    </div>
+    <div class="big-num" id="total-val">100.000,00 ₺</div>
+    <div id="pnl-text" style="font-size:13px; color:var(--green);">Kâr / Zarar: +0,00 ₺ (%0.00)</div>
+    <div class="cash-grid">
+      <div class="cash-box">
+        <div class="muted">🇹🇷 TL Nakit</div>
+        <div style="font-weight:700; font-size:15px; margin-top:2px;" id="tl-cash">100.000,00 ₺</div>
+      </div>
+      <div class="cash-box">
+        <div class="muted">🇺🇸 USD Nakit (1$=35₺)</div>
+        <div style="font-weight:700; font-size:15px; margin-top:2px;" id="usd-cash">0,00 $</div>
+      </div>
     </div>
   </div>
 
-  <div class="market-bar">
+  <!-- Midas Tarzı Seans Kontrolü -->
+  <div class="seans-box flex-between">
     <div>
-      <div style="font-size: 11px; color: #9ca3af;">SEANS DURUMU</div>
-      <div id="market-status-text" style="font-weight: 700; font-size: 13px; color: #f59e0b;">🔴 Piyasa Kapalı (Emirler Bekler)</div>
+      <div class="muted" style="font-size:11px;">SEANS DURUMU</div>
+      <div id="seans-label" style="font-weight:700; font-size:13px; color:#f59e0b; margin-top:2px;">🔴 Kapalı (Emirler Bekler)</div>
     </div>
-    <button class="btn-toggle" onclick="toggleMarket()">🔄 Piyasayı Aç / Kapat</button>
+    <button class="btn-sm" onclick="toggleSeans()">Seansı Aç / Kapat</button>
   </div>
 
+  <!-- Piyasa Kategorileri -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchCat('BIST', this)">🇹🇷 BIST</div>
+    <div class="tab" onclick="switchCat('ABD', this)">🇺🇸 ABD ($)</div>
+    <div class="tab" onclick="switchCat('KRIPTO', this)">🪙 Kripto/Altın</div>
+    <div class="tab" onclick="switchCat('FON', this)">🏦 Fonlar</div>
+  </div>
+
+  <!-- Varlık Listesi -->
+  <div class="card" id="asset-list"></div>
+
+  <!-- İşlem ve Karar Kartı -->
   <div class="card">
-    <div class="section-title"><span>📈 Piyasalar (İşlem İçin Seçin)</span></div>
-    <div id="market-list"></div>
+    <div class="flex-between">
+      <div>
+        <strong style="font-size:17px;" id="sel-sym">THYAO</strong>
+        <div class="muted" id="sel-name">Türk Hava Yolları</div>
+      </div>
+      <div style="text-align:right;">
+        <strong style="font-size:17px;" id="sel-price">312,50 ₺</strong>
+        <div class="signal-pill" style="margin-top:3px;">⚡ GÜÇLÜ AL</div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <div class="flex-between muted" style="font-size:11px;">
+        <span>🐂 Alıcı Gücü: %65</span>
+        <span>🐻 Satıcı: %35</span>
+      </div>
+      <div class="power-bar"><div class="power-fill"></div></div>
+    </div>
+
+    <div class="muted" style="margin: 10px 0 6px;">
+      Portföyündeki Pozisyon: <strong style="color:#fff;" id="pos-info">0 Adet • 0,00 ₺</strong>
+    </div>
+
+    <input type="number" id="qty-input" value="10" min="1" oninput="calcTotal()" placeholder="Adet / Pay Girin" />
+
+    <div class="lot-btns">
+      <button onclick="addQty(10)">+10</button>
+      <button onclick="addQty(50)">+50</button>
+      <button onclick="addQty(100)">+100</button>
+      <button onclick="setMaxQty()">Maks.</button>
+    </div>
+
+    <div class="flex-between" style="font-size:13px; margin-bottom:12px;">
+      <span class="muted">İşlem Tutarı:</span>
+      <strong id="order-total">3.125,00 ₺</strong>
+    </div>
+
+    <div class="trade-btns">
+      <button class="btn-buy" onclick="placeOrder('AL')">TOPLU AL</button>
+      <button class="btn-sell" onclick="placeOrder('SAT')">TOPLU SAT</button>
+    </div>
   </div>
 
-  <div class="card trade-box">
-    <div class="section-title">
-      <span id="selected-stock-title">THYAO • Türk Hava Yolları</span>
-      <span id="selected-stock-price" style="color: #60a5fa;">312,50 ₺</span>
-    </div>
-
-    <div style="font-size: 12px; color: #9ca3af; margin-bottom: 8px;">
-      Portföyündeki Pozisyon: <strong id="pos-qty" style="color:#fff;">0 Adet</strong> • Ort. Maliyet: <strong id="pos-cost" style="color:#fff;">0,00 ₺</strong>
-    </div>
-
-    <label style="font-size: 12px; color: #9ca3af;">Toplu Adet / Lot Girin</label>
-    <input type="number" id="order-qty" value="10" min="1" oninput="updateOrderTotal()" />
-
-    <div class="quick-qty">
-      <button onclick="setQty(10)">+10 Lot</button>
-      <button onclick="setQty(50)">+50 Lot</button>
-      <button onclick="setQty(100)">+100 Lot</button>
-      <button onclick="setMaxBuyQty()">Maks. Al</button>
-    </div>
-
-    <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 12px;">
-      <span style="color: #9ca3af;">Toplam İşlem Tutarı:</span>
-      <strong id="order-total-text">3.125,00 ₺</strong>
-    </div>
-
-    <div class="action-btns">
-      <button class="btn-buy" onclick="submitOrder('AL')">TOPLU AL</button>
-      <button class="btn-sell" onclick="submitOrder('SAT')">TOPLU SAT</button>
-    </div>
-  </div>
-
+  <!-- Bekleyen Emirler -->
   <div class="card">
-    <div class="section-title">
-      <span>⏳ Bekleyen Emirler (<span id="pending-count">0</span>)</span>
-      <span style="font-size: 11px; color: #9ca3af;">Piyasa açılınca işlenir</span>
+    <div class="flex-between" style="margin-bottom:10px;">
+      <strong style="font-size:14px;">⏳ Bekleyen Emirler (<span id="pend-count">0</span>)</strong>
+      <span class="muted" style="font-size:11px;">Seans açılınca işlenir</span>
     </div>
-    <div id="pending-list" style="font-size: 13px; color: #9ca3af;">Bekleyen emir yok.</div>
+    <div id="pend-list" class="muted">Bekleyen emir bulunmuyor.</div>
   </div>
 
+  <!-- Portföyüm -->
   <div class="card">
-    <div class="section-title"><span>💼 Portföyüm</span></div>
-    <div id="portfolio-list" style="font-size: 13px; color: #9ca3af;">Portföyünüzde henüz hisse bulunmuyor.</div>
+    <div style="margin-bottom:10px;"><strong style="font-size:14px;">💼 Portföyüm & Pozisyonlar</strong></div>
+    <div id="port-list" class="muted">Henüz hisse veya fon almadınız.</div>
   </div>
 
-  <script>
-    const stocks = [
-      { symbol: 'THYAO', name: 'Türk Hava Yolları', price: 312.50, change: '+2.40%' },
-      { symbol: 'ASELS', name: 'Aselsan Elektronik', price: 74.20, change: '+1.85%' },
-      { symbol: 'TUPRS', name: 'Tüpraş Rafinerileri', price: 168.90, change: '-0.65%' },
-      { symbol: 'AKBNK', name: 'Akbank T.A.Ş.', price: 62.40, change: '+3.10%' },
-      { symbol: 'NVDA', name: 'NVIDIA Corp. (TL)', price: 4650.00, change: '+4.12%' }
-    ];
+  <!-- Valora AI Mini Analist -->
+  <div class="card ai-box">
+    <strong style="font-size:14px;">🤖 Valora AI Analist</strong>
+    <div class="muted" style="margin:6px 0 10px;">Hisse veya piyasa sorusu sor (Demo Analiz)</div>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="ai-q" placeholder="Örn: THYAO yorumu nedir?" style="margin:0;" />
+      <button class="btn-sm" onclick="askAI()">Sor</button>
+    </div>
+    <div id="ai-ans" style="font-size:12px; color:#93c5fd; margin-top:8px;"></div>
+  </div>
 
-    let selectedStock = stocks[0];
-    let isMarketOpen = false;
-    let cashBalance = parseFloat(localStorage.getItem('valora_cash'));
-    if (isNaN(cashBalance)) cashBalance = 100000;
-    let portfolio = JSON.parse(localStorage.getItem('valora_port')) || {};
-    let pendingOrders = JSON.parse(localStorage.getItem('valora_pend')) || [];
+<script>
+  const USD_RATE = 35.0;
+  const assets = [
+    { cat: 'BIST', sym: 'THYAO', name: 'Türk Hava Yolları', price: 312.50, cur: 'TL', chg: '+2.40%' },
+    { cat: 'BIST', sym: 'ASELS', name: 'Aselsan Elektronik', price: 74.20, cur: 'TL', chg: '+1.85%' },
+    { cat: 'BIST', sym: 'TUPRS', name: 'Tüpraş Rafinerileri', price: 168.90, cur: 'TL', chg: '-0.65%' },
+    { cat: 'ABD', sym: 'NVDA', name: 'NVIDIA Corp.', price: 135.00, cur: 'USD', chg: '+4.10%' },
+    { cat: 'ABD', sym: 'AAPL', name: 'Apple Inc.', price: 228.50, cur: 'USD', chg: '+1.15%' },
+    { cat: 'KRIPTO', sym: 'BTC', name: 'Bitcoin (USD)', price: 96500.00, cur: 'USD', chg: '+3.20%' },
+    { cat: 'KRIPTO', sym: 'ALTIN', name: 'Gram Altın (TL)', price: 3050.00, cur: 'TL', chg: '+0.90%' },
+    { cat: 'FON', sym: 'KLU', name: 'Kuveyt Türk Para Piyasası', price: 2.45, cur: 'TL', chg: '+0.14%' },
+    { cat: 'FON', sym: 'AFT', name: 'Ak Portföy Yeni Teknolojiler', price: 0.68, cur: 'TL', chg: '+1.95%' }
+  ];
 
-    function formatTL(num) {
-      return num.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
-    }
+  let currentCat = 'BIST';
+  let selAsset = assets[0];
+  let seansOpen = false;
+  let tlCash = parseFloat(localStorage.getItem('v_tl'));
+  if (isNaN(tlCash)) tlCash = 100000;
+  let usdCash = parseFloat(localStorage.getItem('v_usd')) || 0;
+  let usdCash = parseFloat(localStorage.getItem('v_usd')) || 0;
+  let portfolio = JSON.parse(localStorage.getItem('v_port')) || {};
+  let pending = JSON.parse(localStorage.getItem('v_pend')) || [];
 
-    function renderStocks() {
-      const list = document.getElementById('market-list');
-      list.innerHTML = stocks.map(s => `
-        <div class="stock-item ${s.symbol === selectedStock.symbol ? 'selected' : ''}" onclick="selectStock('${s.symbol}')">
-          <div>
-            <div class="stock-sym">${s.symbol}</div>
-            <div class="stock-name">${s.name}</div>
-          </div>
-          <div class="stock-price">
-            <div>${formatTL(s.price)}</div>
-            <div style="font-size:12px; color:${s.change.startsWith('+') ? '#10b981' : '#ef4444'}">${s.change}</div>
-          </div>
+  function fmt(n, cur) {
+    return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (cur === 'USD' ? ' $' : ' ₺');
+  }
+
+  function switchCat(cat, el) {
+    currentCat = cat;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const first = assets.find(a => a.cat === cat);
+    if (first) selectAsset(first.sym);
+    renderAssets();
+  }
+
+  function renderAssets() {
+    const filtered = assets.filter(a => a.cat === currentCat);
+    document.getElementById('asset-list').innerHTML = filtered.map(a => `
+      <div class="asset-row ${a.sym === selAsset.sym ? 'active' : ''}" onclick="selectAsset('${a.sym}')">
+        <div><strong>${a.sym}</strong><div class="muted">${a.name}</div></div>
+        <div style="text-align:right;">
+          <strong>${fmt(a.price, a.cur)}</strong>
+          <div style="font-size:12px; color:${a.chg.startsWith('+') ? 'var(--green)' : 'var(--red)'}">${a.chg}</div>
         </div>
-      `).join('');
+      </div>
+    `).join('');
+  }
+
+  function selectAsset(sym) {
+    selAsset = assets.find(a => a.sym === sym);
+    document.getElementById('sel-sym').innerText = selAsset.sym;
+    document.getElementById('sel-name').innerText = selAsset.name;
+    document.getElementById('sel-price').innerText = fmt(selAsset.price, selAsset.cur);
+    renderAssets();
+    updateUI();
+  }
+
+  function addQty(n) {
+    const inp = document.getElementById('qty-input');
+    inp.value = (parseFloat(inp.value) || 0) + n;
+    calcTotal();
+  }
+
+  function setMaxQty() {
+    const bal = selAsset.cur === 'TL' ? tlCash : usdCash;
+    const max = Math.floor(bal / selAsset.price);
+    document.getElementById('qty-input').value = max > 0 ? max : 1;
+    calcTotal();
+  }
+
+  function calcTotal() {
+    const q = parseFloat(document.getElementById('qty-input').value) || 0;
+    document.getElementById('order-total').innerText = fmt(q * selAsset.price, selAsset.cur);
+  }
+
+  function convertQuickUSD() {
+    if (tlCash < 10000) return alert('Dönüşüm için en az 10.000 ₺ nakit gerekli.');
+    tlCash -= 10000;
+    usdCash += 10000 / USD_RATE;
+    updateUI();
+  }
+
+  function placeOrder(side) {
+    const qty = parseFloat(document.getElementById('qty-input').value);
+    if (!qty || qty <= 0) return alert('Geçerli bir adet girin.');
+    const total = qty * selAsset.price;
+
+    if (side === 'AL') {
+      if (selAsset.cur === 'TL' && total > tlCash) return alert('Yetersiz TL bakiye!');
+      if (selAsset.cur === 'USD' && total > usdCash) return alert('Yetersiz USD bakiye! Üstten TL -> $ çevirebilirsiniz.');
+    } else {
+      const held = portfolio[selAsset.sym] ? portfolio[selAsset.sym].qty : 0;
+      if (qty > held) return alert('Elinizde yeterli adet yok! Mevcut: ' + held);
     }
 
-    function selectStock(sym) {
-      selectedStock = stocks.find(s => s.symbol === sym);
-      document.getElementById('selected-stock-title').innerText = `${selectedStock.symbol} • ${selectedStock.name}`;
-      document.getElementById('selected-stock-price').innerText = formatTL(selectedStock.price);
-      renderStocks();
-      updatePositionInfo();
-      updateOrderTotal();
-    }
-
-    function setQty(amount) {
-      const input = document.getElementById('order-qty');
-      input.value = (parseInt(input.value) || 0) + amount;
-      updateOrderTotal();
-    }
-
-    function setMaxBuyQty() {
-      const maxQty = Math.floor(cashBalance / selectedStock.price);
-      document.getElementById('order-qty').value = maxQty > 0 ? maxQty : 1;
-      updateOrderTotal();
-    }
-
-    function updateOrderTotal() {
-      const qty = parseInt(document.getElementById('order-qty').value) || 0;
-      document.getElementById('order-total-text').innerText = formatTL(qty * selectedStock.price);
-    }
-
-    function updatePositionInfo() {
-      const pos = portfolio[selectedStock.symbol] || { qty: 0, avgCost: 0 };
-      document.getElementById('pos-qty').innerText = `${pos.qty} Adet`;
-      document.getElementById('pos-cost').innerText = formatTL(pos.avgCost);
-    }
-
-    function submitOrder(side) {
-      const qty = parseInt(document.getElementById('order-qty').value);
-      if (!qty || qty <= 0) return alert('Lütfen geçerli bir adet girin.');
-
-      const total = qty * selectedStock.price;
-
-      if (side === 'AL' && total > cashBalance) {
-        return alert(`Yetersiz bakiye! Gerekli: ${formatTL(total)}`);
-      }
-
-      if (side === 'SAT') {
-        const currentQty = portfolio[selectedStock.symbol] ? portfolio[selectedStock.symbol].qty : 0;
-        if (qty > currentQty) return alert(`Yetersiz hisse! Elinizdeki miktar: ${currentQty} adet`);
-      }
-
-      if (isMarketOpen) {
-        executeOrder({ symbol: selectedStock.symbol, side, qty, price: selectedStock.price, total, fromPending: false });
-        saveAndRefresh();
-        alert(`✅ Toplu Emir Gerçekleşti: ${qty} adet ${selectedStock.symbol} (${side})`);
+    if (seansOpen) {
+      execOrder({ sym: selAsset.sym, side, qty, price: selAsset.price, total, cur: selAsset.cur, fromPend: false });
+      alert('✅ Emir Gerçekleşti: ' + qty + ' adet ' + selAsset.sym + ' (' + side + ')');
+    } else {
+      if (side === 'AL') {
+        if (selAsset.cur === 'TL') tlCash -= total; else usdCash -= total;
       } else {
-        if (side === 'AL') {
+        portfolio[selAsset.sym].qty -= qty;
+        if (portfolio[selAsset.sym].qty <= 0) delete portfolio[selAsset.sym];
+      }
+      pending.push({ id: Date.now(), sym: selAsset.sym, side, qty, price: selAsset.price, total, cur: selAsset.cur });
+      alert('⏳ Seans Kapalı! Emriniz sıraya alındı. Seans açıldığında toplu işlenecek.');
+    }
+    updateUI();
+  }
+
+  function execOrder(o) {
+    if (o.side === 'AL') {
+      if (!o.fromPend) { if (o.cur === 'TL') tlCash -= o.total; else usdCash -= o.total; }
+      if (!portfolio[o.sym]) portfolio[o.sym] = { qty: 0, cost: 0, cur: o.cur };
+      const old = portfolio[o.sym].qty * portfolio[o.sym].cost;
+      const nq = portfolio[o.sym].qty + o.qty;
+      portfolio[o.sym].cost = (old + o.total) / nq;
+      portfolio[o.sym].qty = nq;
+    } else {
+      if (!o.fromPend) {
+        portfolio[o.sym].qty -= o.qty;
+        if (portfolio[o.sym].qty <= 0) delete portfolio[o.sym];
+      }
+      if (o.cur === 'TL') tlCash += o.total; else usdCash += o.total;
+    }
+  }
+
+  function toggleSeans() {
+    seansOpen = !seansOpen;
+    const lbl = document.getElementById('seans-label');
+    if (seansOpen) {
+      lbl.innerText = '🟢 Açık (Emirler Anında İşlenir)';
+      lbl.style.color = 'var(--green)';
+      if (pending.length > 0) {
+        const c = pending.length;
+        pending.forEach(o => { o.fromPend = true; execOrder(o); });
+        pending = [];
+        alert('🔔 Seans Açıldı! Bekleyen ' + c + ' adet emir topluca gerçekleşti.');
+      }
+    } else {
+      lbl.innerText = '🔴 Kapalı (Emirler Bekler)';
+      lbl.style.color = '#f59e0b';
+    }
+    updateUI();
+  }
+
+  function cancelPend(id) {
+    const i = pending.findIndex(x => x.id === id);
+    if (i === -1) return;
+    const o = pending[i];
+    if (o.side === 'AL') { if (o.cur === 'TL') tlCash += o.total; else usdCash += o.total; }
+    else {
+      if (!portfolio[o.sym]) portfolio[o.sym] = { qty: 0, cost: o.price, cur: o.cur };
+      portfolio[o.sym].qty += o.qty;
+    }
+    pending.splice(i, 1);
+    updateUI();
+  }
+
+  function askAI() {
+    const q = document.getElementById('ai-q').value.trim();
+    if (!q) return;
+    document.getElementById('ai-ans').innerText = '🤖 Valora AI: ' + selAsset.sym + ' hissesinde alıcı momentumu %65 seviyesinde güçlü görünüyor. Kademeli ve toplu emir stratejisi destekleniyor.';
+  }
+
+  function updateUI() {
+    localStorage.setItem('v_tl', tlCash);
+    localStorage.setItem('v_usd', usdCash);
+    localStorage.setItem('v_port', JSON.stringify(portfolio));
+    localStorage.setItem('v_pend', JSON.stringify(pending));
+
+    document.getElementById('tl-cash').innerText = fmt(tlCash, 'TL');
+    document.getElementById('usd-cash').innerText = fmt(usdCash, 'USD');
+
+    const pos = portfolio[selAsset.sym] || { qty: 0, cost: 0 };
+    document.getElementById('pos-info').innerText = pos.qty + ' Adet • ' + fmt(pos.cost, selAsset.cur);
+
+    let portTL = 0;
+    const keys = Object.keys(portfolio);
+    document.getElementById('port-list').innerHTML = keys.length === 0 ? 'Henüz hisse veya fon almadınız.' : keys.map(k => {
+      const p = portfolio[k];
+      const st = assets.find(a => a.sym === k);
+      const val = p.qty * (st ? st.price : p.cost);
+      portTL += p.cur === 'TL' ? val : val * USD_RATE;
+      return `<div class="item-card flex-between"><div><strong>${k}</strong> (${p.qty} Adet)<div class="muted">Maliyet: ${fmt(p.cost, p.cur)}</div></div><strong>${fmt(val, p.cur)}</strong></div>`;
+    }).join('');
+
+    let pendTL = 0;
+    pending.forEach(o => { pendTL += o.cur === 'TL' ? o.total : o.total * USD_RATE; });
+
+    document.getElementById('pend-count').innerText = pending.length;
+    document.getElementById('pend-list').innerHTML = pending.length === 0 ? 'Bekleyen emir bulunmuyor.' : pending.map(o => `
+      <div class="item-card flex-between">
+        <div><strong style="color:${o.side === 'AL' ? 'var(--green)' : 'var(--red)'}">${o.side}</strong> • <strong>${o.sym}</strong> (${o.qty} Adet)<div class="muted">${fmt(o.total, o.cur)}</div></div>
+        <button class="btn-cancel" onclick="cancelPend(${o.id})">İptal</button>
+      </div>
+    `).join('');
+
+    const totalAll = tlCash + (usdCash * USD_RATE) + portTL + pendTL;
+    const pnl = totalAll - 100000;
+    document.getElementById('total-val').innerText = fmt(totalAll, 'TL');
+    document.getElementById('pnl-text').innerText = 'Kâr / Zarar: ' + (pnl >= 0 ? '+' : '') + fmt(pnl, 'TL') + ' (%' + ((pnl / 100000) * 100).toFixed(2) + ')';
+    calcTotal();
+  }
+
+  renderAssets();
+  updateUI();
+</script>
+</body>
+</html>
