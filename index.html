@@ -1,1105 +1,179 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Valora • Akıllı Borsa & Yapay Zeka Analisti</title>
-<script type="text/javascript" src="https://tradingview.com"></script>
-<script>
-['app','auth'].forEach(function(m){
-  var s=document.createElement('script');
-  s.src=['https://www.gstatic','com/firebasejs/10.12.2/firebase-'+m+'-compat.js'].join('.');
-  document.head.appendChild(s);
-});
-</script>
-<style>
-:root{--bg:#090d16;--card:#121826;--card2:#1a2234;--txt:#f8fafc;--mut:#94a3b8;--pri:#6366f1;--ok:#10b981;--bad:#ef4444;--wrn:#f59e0b;--brd:#263044}
-*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:76px}
-.wrap{max-width:500px;margin:0 auto;padding:14px}
-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--brd)}
-.logo{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}.logo b{color:var(--pri)}
-.pro-pill{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;padding:5px 11px;border-radius:99px;font-size:.75rem;font-weight:800;cursor:pointer;border:none}
-.wallet{background:linear-gradient(135deg,#1e1b4b,#172554);border:1px solid #3730a3;border-radius:18px;padding:16px;margin-top:14px}
-.w-top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:#a5b4fc}
-.w-bal{font-size:2rem;font-weight:900;margin:4px 0}
-.w-sub{display:flex;gap:8px;margin-top:10px}
-.w-chip{flex:1;background:rgba(15,23,42,.65);padding:8px 10px;border-radius:11px;font-size:.8rem;border:1px solid rgba(99,102,241,.3)}
-.fx-btn{background:var(--pri);color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:.75rem;font-weight:800;cursor:pointer}
-.sec-title{font-size:.95rem;font-weight:800;margin:16px 0 8px;display:flex;justify-content:space-between;align-items:center}
-.mkt-tabs{display:flex;gap:5px;margin-bottom:8px}
-.m-tab{flex:1;padding:8px 3px;border-radius:10px;border:1px solid var(--brd);background:var(--card);color:var(--mut);font-weight:800;font-size:.72rem;cursor:pointer;text-align:center}
-.m-tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-.search-inp{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--brd);background:var(--card);color:#fff;font-size:.82rem;outline:none;margin-bottom:10px}
-.search-inp:focus{border-color:var(--pri)}
-.stock-card{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.s-left{display:flex;align-items:center;gap:10px}
-.s-ico{width:38px;height:38px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.8rem;color:#a5b4fc;border:1px solid var(--brd)}
-.s-name{font-weight:800;font-size:.92rem}.s-full{font-size:.73rem;color:var(--mut)}
-.s-right{text-align:right}
-.s-price{font-weight:900;font-size:.95rem}
-.s-chg{font-size:.75rem;font-weight:800;padding:2px 6px;border-radius:6px;display:inline-block;margin-top:2px}
-.up{background:rgba(16,185,129,.15);color:var(--ok)}.dn{background:rgba(239,68,68,.15);color:var(--bad)}
-.ai-box{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:14px;margin-top:10px}
-.limit-bar{display:flex;gap:8px;margin-bottom:10px}
-.lim-badge{flex:1;background:var(--card2);padding:7px;border-radius:9px;font-size:.74rem;text-align:center;border:1px solid var(--brd);font-weight:700}
-.ai-inp-row{display:flex;gap:6px}
-.ai-inp{flex:1;padding:11px;border-radius:11px;border:1px solid var(--brd);background:#090d16;color:#fff;font-size:.88rem;outline:none}
-.ai-send{padding:11px 14px;border-radius:11px;border:none;background:var(--pri);color:#fff;font-weight:800;cursor:pointer}
-.photo-btn{width:100%;margin-top:8px;padding:10px;border-radius:11px;border:1px dashed #6366f1;background:rgba(99,102,241,.1);color:#a5b4fc;font-weight:800;font-size:.82rem;cursor:pointer}
-.ai-resp{margin-top:10px;background:#090d16;border:1px solid var(--brd);border-radius:12px;padding:12px;font-size:.84rem;line-height:1.45;display:none;text-align:left}
-.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--brd);display:flex;justify-content:space-around;padding:10px 0;z-index:50}
-.nav-item{background:none;border:none;color:var(--mut);font-size:.75rem;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
-.nav-item.on{color:var(--pri)}
-.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:99;align-items:center;justify-content:center;padding:12px;overflow-y:auto}
-.mdl{background:var(--card);border:1px solid var(--pri);border-radius:18px;padding:16px;max-width:440px;width:100%;text-align:center;max-height:92vh;overflow-y:auto}
-.btn-buy{flex:1;padding:12px;border-radius:11px;border:none;background:var(--ok);color:#fff;font-weight:800;cursor:pointer}
-.btn-sell{flex:1;padding:12px;border-radius:11px;border:none;background:var(--bad);color:#fff;font-weight:800;cursor:pointer}
-.tf-row{display:flex;gap:4px;margin-top:8px}
-.tf-btn{flex:1;padding:6px;border-radius:7px;border:1px solid var(--brd);background:var(--card2);color:var(--mut);font-size:.72rem;font-weight:800;cursor:pointer}
-.tf-btn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-.box-sub{background:#090d16;border:1px solid var(--brd);border-radius:12px;padding:10px;margin-bottom:10px;text-align:left}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div id="authScreen" style="position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px">
-  <div style="background:var(--card);border:1px solid var(--pri);border-radius:22px;padding:24px 18px;max-width:400px;width:100%;text-align:center">
-    <div style="font-size:2rem;font-weight:900;margin-bottom:4px">◈ Valora<b style="color:var(--pri)">.</b></div>
-    <p style="font-size:.82rem;color:var(--mut);margin:0 0 18px">100.000 ₺ sanal bakiye ile BIST, ABD Borsası, Fon ve Kripto dünyasına adım at.</p>
-    <button onclick="loginGoogle()" style="width:100%;padding:13px;border-radius:12px;border:none;background:#fff;color:#0f172a;font-weight:800;font-size:.9rem;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px">
-      <b style="color:#4285F4;font-size:1.1rem">G</b> Google ile Giriş Yap
-    </button>
-    <button onclick="loginGuest()" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--brd);background:var(--card2);color:#fff;font-weight:800;font-size:.85rem;cursor:pointer">
-      📱 Hesapsız Hızlı Başla (iOS / Web)
-    </button>
-    <div id="authErr" style="color:var(--bad);font-size:.76rem;margin-top:10px;display:none"></div>
-  </div>
-</div>
-
-<header>
-  <div class="logo">◈ Valora<b>.</b></div>
-  <div style="display:flex;align-items:center;gap:6px">
-    <button class="pro-pill" id="topProBtn" onclick="openProModal()">⚡ Valora PRO</button>
-    <button id="logoutBtn" onclick="logoutUser()" style="display:none;background:var(--card2);border:1px solid var(--brd);color:var(--mut);padding:5px 9px;border-radius:99px;font-size:.72rem;font-weight:800;cursor:pointer">Çıkış</button>
-  </div>
-</header>
-
-
-<div id="tabMarket">
-  <div class="wallet">
-    <div class="w-top"><span>Toplam Portföy Değeri</span><button class="fx-btn" onclick="convertFx()">⇄ TL / $ Çevir</button></div>
-    <div class="w-bal" id="totVal">100.000,00 ₺</div>
-        <div id="totPnlBadge" style="font-size:.82rem;font-weight:800;margin-bottom:8px;color:var(--ok)">Kâr / Zarar: +0,00 ₺ (%0.00)</div>
-
-    <div class="w-sub">
-      <div class="w-chip"><small style="color:var(--mut);display:block">TL Nakit</small><b id="tlCash">100.000 ₺</b></div>
-      <div class="w-chip"><small style="color:var(--mut);display:block">USD Nakit</small><b id="usdCash">0,00 $</b></div>
-    </div>
-  </div>
-  <div class="sec-title"><span>📈 Canlı Piyasalar</span><span id="liveBadge" style="font-size:.72rem;color:var(--wrn)">● Demo fiyat simülasyonu</span></div>
-  <div class="ai-box" style="margin:8px 0 12px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <div><div style="font-size:.68rem;color:var(--mut)">SEANS DURUMU</div><b id="marketStatusText">Piyasa durumu hesaplanıyor…</b></div>
-      <div style="text-align:right"><b id="marketClock">--:--:--</b><div id="marketSessionLabel" style="font-size:.68rem;color:var(--mut)">Seans bilgisi</div></div>
-    </div>
-    <div id="marketStatusNote" style="font-size:.7rem;color:var(--mut);margin-top:6px">Kapalı seanslarda emirler bekler.</div>
-  </div>
-  <div class="mkt-tabs">
-    <button class="m-tab on" id="mtBist" onclick="setMkt('BIST')">🇹🇷 BIST</button>
-    <button class="m-tab" id="mtUs" onclick="setMkt('US')">🇺🇸 ABD ($)</button>
-    <button class="m-tab" id="mtCrypto" onclick="setMkt('CRYPTO')">🪙 Kripto/Altın</button>
-    <button class="m-tab" id="mtFund" onclick="setMkt('FUND')">🏦 Fonlar</button>
-  </div>
-  <input id="mktSearch" class="search-inp" placeholder="🔍 Hisse, fon veya coin ara (Örn: THYAO, AFT, BTC)..." oninput="renderStocks()">
-  <div id="stockList"></div>
-</div>
-
-<div id="tabAi" style="display:none">
-  <div class="sec-title"><span>🤖 Valora AI Grafik & Hisse Analisti</span></div>
-  <div class="ai-box">
-    <div class="limit-bar"><div class="lim-badge" id="qLimTxt">💬 Soru: 10 / 10</div><div class="lim-badge" id="pLimTxt">📸 Grafik: 3 / 3</div></div>
-    <div style="font-size:.7rem;color:var(--wrn);margin-bottom:8px">Bilgi: Bu sürümde AI yanıtları ve piyasa fiyatları demo/kural tabanlıdır; gerçek AI servisi ve lisanslı canlı veri henüz bağlı değildir.</div>
-    <div class="ai-inp-row"><input id="aiQuery" class="ai-inp" placeholder="Örn: THYAO, AFT, NVDA veya BTC ne olur?"><button class="ai-send" onclick="askAiText()">Sor</button></div>
-    <input type="file" id="chartFile" accept="image/*" style="display:none" onchange="analyzeChartPhoto(this)">
-    <button class="photo-btn" onclick="triggerPhoto()">📸 Grafik Fotoğrafı Yükle & Yorumlat</button>
-    <div class="ai-resp" id="aiResp"></div>
-  </div>
-</div>
-
-<div id="tabPort" style="display:none">
-    <div class="box" style="background:linear-gradient(135deg,#1e1b4b,#0f172a);border-color:#4338ca">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <div>
-        <div style="font-size:.7rem;color:#a5b4fc;font-weight:800">VALORA YATIRIMCI RÜTBESİ</div>
-        <div id="rankTitle" style="font-size:1.05rem;font-weight:900;color:#fff;margin-top:2px">🌱 Çaylak Yatırımcı</div>
-      </div>
-      <div id="rankNextTxt" style="font-size:.72rem;font-weight:800;color:var(--ok);text-align:right">Hedef: 100.000 ₺</div>
-    </div>
-    <div style="height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-bottom:10px">
-      <div id="rankBar" style="width:15%;height:100%;background:linear-gradient(90deg,#6366f1,#10b981);transition:width .4s"></div>
-    </div>
-    <div id="badgeList" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-  </div>
-
-  <div class="sec-title"><span>📊 Portföy Dağılımı</span></div>
-  <div class="ai-box" style="margin-bottom:12px"><div id="distBar" style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:#090d16;margin-bottom:8px"></div><div id="distLabels" style="display:flex;flex-wrap:wrap;gap:8px;font-size:.74rem;color:var(--mut)"></div></div>
-  <div class="sec-title"><span>💼 Portföyüm & Kâr/Zarar</span></div>
-  <div id="myHoldings" class="ai-box" style="margin-bottom:12px"></div>
-  <div class="sec-title"><span>📜 Son İşlem Geçmişi</span></div>
-  <div id="tradeHistory" class="ai-box" style="margin-bottom:12px"></div>
-  <div class="sec-title"><span>⏳ Bekleyen Emirler</span></div>
-  <div id="pendingOrders" class="ai-box" style="margin-bottom:12px"></div>
-  <div class="sec-title"><span>🛡️ Kâr / Zarar Durdur</span></div>
-  <div id="activeProtections" class="ai-box" style="margin-bottom:12px"></div>
-  <div class="sec-title"><span>🏆 Haftalık Yatırımcı Ligi</span></div>
-  <div class="ai-box">
-    <div style="display:flex;gap:6px;margin-bottom:10px"><input id="nickInp" class="ai-inp" style="padding:8px 10px;font-size:.82rem" placeholder="Takma adın (Örn: Bora)"><button class="ai-send" style="padding:8px 12px;font-size:.8rem" onclick="saveNick()">Kaydet</button></div>
-    <div id="investorLb"></div>
-  </div>
-</div>
-</div>
-
-<nav class="nav">
-  <button class="nav-item on" id="nav0" onclick="switchTab(0)"><span>📊</span>Piyasalar</button>
-  <button class="nav-item" id="nav1" onclick="switchTab(1)"><span>🤖</span>Valora AI</button>
-  <button class="nav-item" id="nav2" onclick="switchTab(2)"><span>💼</span>Portföy & Lig</button>
-</nav>
-
-<div class="mbg" id="tradeModal"><div class="mdl">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-    <div style="text-align:left"><h3 style="margin:0;font-size:1.1rem" id="tmTitle">THYAO</h3><div style="color:var(--mut);font-size:.75rem" id="tmSub">Türk Hava Yolları</div></div>
-    <button onclick="closeTrade()" style="background:var(--card2);border:1px solid var(--brd);color:#fff;width:30px;height:30px;border-radius:8px;font-weight:800;cursor:pointer">✕</button>
-  </div>
-  <div class="box-sub" style="display:flex;justify-content:space-between;align-items:center">
-    <div><small style="color:var(--mut);font-size:.7rem;display:block">Anlık Fiyat</small><b style="font-size:1.35rem" id="tmPrice">312,50 ₺</b></div>
-    <div style="text-align:right"><small style="color:var(--mut);font-size:.7rem;display:block" id="tmPeriodLbl">1 Günlük Getiri</small><b style="font-size:.95rem;color:var(--ok)" id="tmPeriodChg">+2.40%</b></div>
-  </div>
-  <div class="box-sub" style="padding:6px">
-    <div id="tv_chart_container" style="height:240px;width:100%;border-radius:8px;overflow:hidden"></div>
-    <div class="tf-row">
-      <button class="tf-btn on" data-tf="1G" onclick="setChartTf('1G')">1G</button>
-      <button class="tf-btn" data-tf="1H" onclick="setChartTf('1H')">1H</button>
-      <button class="tf-btn" data-tf="1A" onclick="setChartTf('1A')">1A</button>
-      <button class="tf-btn" data-tf="1Y" onclick="setChartTf('1Y')">1Y</button>
-      <button class="tf-btn" data-tf="5Y" onclick="setChartTf('5Y')">5Y</button>
-    </div>
-  </div>
-  <div class="box-sub" style="display:flex;justify-content:space-between;align-items:center;background:#121826;border-color:#3730a3">
-    <div style="font-size:.73rem;color:#a5b4fc" id="histTitle">1 Gün Önce 10.000 ₺ yatırsaydın:</div>
-    <div style="text-align:right"><b id="histResult" style="font-size:.86rem;color:var(--ok)">+240,00 ₺ Kâr</b></div>
-  </div>
-    <div class="box-sub" style="background:#0f172a;border-color:#312e81">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <span style="font-size:.74rem;font-weight:800;color:#a5b4fc">⚡ Valora Karar Kartı</span>
-      <span id="valoraSigBadge" style="font-size:.7rem;font-weight:900;padding:2px 8px;border-radius:6px;background:rgba(16,185,129,.15);color:var(--ok)">GÜÇLÜ AL</span>
-    </div>
-    <div style="display:flex;height:9px;border-radius:99px;overflow:hidden;background:#1e293b;margin-bottom:5px">
-      <div id="bullBar" style="width:65%;background:var(--ok);transition:width .4s"></div>
-      <div id="bearBar" style="width:35%;background:var(--bad);transition:width .4s"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:.7rem;font-weight:800">
-      <span style="color:var(--ok)" id="bullTxt">🐂 Alıcı Gücü: %65</span>
-      <span style="color:var(--bad)" id="bearTxt">🐻 Satıcı: %35</span>
-    </div>
-  </div>
-
-  <div class="box-sub" id="posBox" style="display:none;border-color:var(--pri)">
-    <div style="font-size:.72rem;color:#a5b4fc;font-weight:800;margin-bottom:4px">💼 Portföyündeki Pozisyonun</div>
-    <div style="display:flex;justify-content:space-between;font-size:.78rem"><span>Adet: <b id="posQty">0</b></span><span>Maliyet: <b id="posCost">0 ₺</b></span><span>K/Z: <b id="posPnl" style="color:var(--ok)">+0 ₺</b></span></div>
-  </div>
-  <div class="box-sub">
-    <div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:6px"><span style="color:var(--mut)">Adet / Pay Girin</span><span style="color:#a5b4fc;font-weight:700" id="tmCashAvail">Bakiye: 100.000 ₺</span></div>
-    <input id="tmQty" type="number" value="1" min="0.01" step="any" class="ai-inp" style="width:100%;text-align:center;font-size:1.05rem;font-weight:800;margin-bottom:6px" oninput="updateTradeTotal()">
-    <select id="tmOrderType" class="ai-inp" style="width:100%;margin-bottom:7px" onchange="updateTradeTotal()">
-      <option value="MARKET">Piyasa emri</option>
-      <option value="LIMIT">Limit emir</option>
-    </select>
-    <input id="tmLimitPrice" type="number" min="0.0001" step="any" placeholder="Limit fiyatı" class="ai-inp" style="display:none;width:100%;margin-bottom:7px" oninput="updateTradeTotal()">
-    <div style="font-size:.76rem;color:#a5b4fc;margin-bottom:8px" id="tmTotal">Tutar: 312,50 ₺</div>
-    <div style="display:flex;gap:8px"><button class="btn-buy" onclick="execTrade('BUY')">AL</button><button class="btn-sell" onclick="execTrade('SELL')">SAT</button></div>
-    <div style="font-size:.68rem;color:var(--mut);margin-top:7px">Kapalı piyasada emir bekler. Limit emir yalnızca fiyat koşulu oluşursa çalışır.</div>
-    <div id="protectionControls" style="margin-top:10px;border-top:1px solid var(--brd);padding-top:9px;text-align:left">
-      <b style="font-size:.76rem;color:#a5b4fc">🛡️ Manuel kâr / zarar durdur</b>
-      <div style="display:flex;gap:6px;margin-top:7px">
-        <input id="takeProfitPrice" type="number" min="0.0001" step="any" placeholder="Kâr durdur fiyatı" class="ai-inp" style="width:50%;font-size:.76rem;padding:8px">
-        <input id="stopLossPrice" type="number" min="0.0001" step="any" placeholder="Zarar durdur fiyatı" class="ai-inp" style="width:50%;font-size:.76rem;padding:8px">
-      </div>
-      <button onclick="saveProtection()" class="ai-send" style="width:100%;margin-top:7px">Koruma emirlerini kaydet</button>
-      <button onclick="clearProtection()" style="width:100%;margin-top:5px;padding:8px;border-radius:9px;border:1px solid var(--brd);background:var(--card2);color:var(--mut);font-weight:700">Koruma emirlerini kaldır</button>
-      <div id="protectionMsg" style="font-size:.7rem;color:var(--mut);margin-top:5px"></div>
-    </div>
-  </div>
-  <div class="box-sub" style="margin-bottom:0">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:.76rem;font-weight:800;color:#a5b4fc">🔮 Ne Kadar Olacak? (Simülatör)</span><span style="font-size:.7rem;color:var(--ok);font-weight:800" id="simCagr">Yıllık Ort. +%58</span></div>
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
-      <input id="simInv" type="number" value="10000" class="ai-inp" style="padding:7px;font-size:.8rem" oninput="updateSim()">
-      <div style="flex:1;text-align:right"><div style="font-size:.72rem;color:var(--mut)">Süre: <b style="color:#fff" id="simYrLbl">3 Yıl</b></div><input id="simYr" type="range" min="1" max="10" value="3" style="width:100%;accent-color:var(--pri)" oninput="updateSim()"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--brd);font-size:.78rem"><span style="color:var(--mut)">Tahmini Gelecek Değer:</span><b style="color:var(--ok);font-size:.95rem" id="simRes">39.443,12 ₺</b></div>
-  </div>
-</div></div>
-
-<div class="mbg" id="fxModal"><div class="mdl">
-  <h3 style="margin:0 0 6px">⇄ TL / Dolar Çevirici</h3>
-  <p style="font-size:.8rem;color:var(--mut);margin-bottom:12px">ABD Borsası ve Kripto işlemleri için TL bakiyeni Dolara çevir (1 $ = 35,00 ₺)</p>
-  <input id="fxAmt" type="number" value="35000" class="ai-inp" style="width:100%;text-align:center;font-weight:800;margin-bottom:10px">
-  <div style="display:flex;gap:8px"><button class="btn-buy" onclick="doFx('TL2USD')">TL → $ Çevir</button><button class="btn-sell" style="background:var(--pri)" onclick="doFx('USD2TL')">$ → TL Çevir</button></div>
-  <button onclick="closeFx()" style="margin-top:10px;background:none;border:none;color:var(--mut);font-weight:700;cursor:pointer">Kapat</button>
-</div></div>
-
-<div class="mbg" id="proModal"><div class="mdl" style="border-color:#f59e0b">
-  <div style="font-size:2.2rem;margin-bottom:4px">⚡</div>
-  <h3 style="margin:0 0 6px;color:#fbbf24">Valora PRO'ya Geç</h3>
-  <p style="font-size:.82rem;color:var(--mut);margin-bottom:12px">Ücretsiz yapay zeka limitin doldu veya tüm PRO özelliklerini açmak üzeresin:</p>
-  <div style="text-align:left;background:#090d16;padding:12px;border-radius:12px;font-size:.82rem;margin-bottom:14px;border:1px solid var(--brd)">
-    <div style="margin-bottom:6px">✅ <b>Sınırsız</b> Yapay Zeka Hisse & Fon Sorusu</div>
-    <div style="margin-bottom:6px">✅ <b>Sınırsız</b> Grafik Fotoğrafı Analizi</div>
-    <div>✅ Canlı Derinlik & Formasyon Sinyalleri</div>
-  </div>
-  <button class="pro-pill" style="width:100%;padding:13px;font-size:.95rem" onclick="activateProDemo()">💳 Aylık 149 TL • Hemen PRO Ol</button>
-  <button onclick="closePro()" style="margin-top:10px;background:none;border:none;color:var(--mut);font-weight:700;cursor:pointer">Daha Sonra</button>
-</div></div>
-<script>
-function el(id) { return document.getElementById(id); }
-var USD_RATE = 35.0;
-
-var state = JSON.parse(localStorage.getItem('valora_v4') || 'null') || {
-  tl: 100000, usd: 0, holdings: {}, history: [], pendingOrders: [], protections: {}, nick: '', qLeft: 10, pLeft: 3, isPro: false
-};
-state.pendingOrders = Array.isArray(state.pendingOrders) ? state.pendingOrders : [];
-state.protections = state.protections || {};
-
-function addS(sym, name, mkt, price, chg, cagr, d1, w1, m1, y1, y5) {
-  return {
-    sym: sym, name: name, mkt: mkt, price: price, chg: chg, cagr: cagr,
-    p1G: d1.split(',').map(Number), p1H: w1.split(',').map(Number),
-    p1A: m1.split(',').map(Number), p1Y: y1.split(',').map(Number), p5Y: y5.split(',').map(Number)
-  };
-}
-
-var stocks = [
-  addS('THYAO','Türk Hava Yolları','BIST',312.50,2.4,0.58,'305,308,310,312.5','295,301,307,312.5','280,290,302,312.5','185,225,270,312.5','12,68,185,312.5'),
-  addS('ASELS','Aselsan Elektronik','BIST',74.80,1.8,0.49,'73.4,73.9,74.4,74.8','71,72.2,73.5,74.8','66,69,72,74.8','45,54,65,74.8','8.5,24,48,74.8'),
-  addS('GARAN','Garanti BBVA','BIST',124.60,3.1,0.54,'120.8,122,123.5,124.6','116,119,122,124.6','108,114,119,124.6','68,88,108,124.6','9,28,68,124.6'),
-  addS('EREGL','Ereğli Demir Çelik','BIST',51.20,-0.9,0.28,'51.7,51.5,51.3,51.2','52.5,52,51.5,51.2','48,50,51.5,51.2','41,44.5,48,51.2','9.2,26,40,51.2'),
-  addS('KCHOL','Koç Holding','BIST',198.40,1.1,0.52,'196.2,197,197.8,198.4','191,193.5,196,198.4','182,188,194,198.4','132,156,180,198.4','16,52,135,198.4'),
-  addS('TUPRS','Tüpraş Rafineri','BIST',164.00,-0.4,0.46,'164.7,164.4,164.2,164','166,165.2,164.5,164','158,161.5,165,164','128,144,156,164','14,45,115,164'),
-  addS('BIMAS','BİM Birleşik Mağazalar','BIST',518.00,1.6,0.51,'509.8,512,515,518','495,504,511,518','470,488,505,518','310,385,455,518','52,135,310,518'),
-  addS('SASA','Sasa Polyester','BIST',4.85,1.9,0.55,'4.75,4.78,4.82,4.85','4.5,4.6,4.7,4.85','4.1,4.3,4.6,4.85','3.2,3.8,4.3,4.85','0.5,1.8,3.4,4.85'),
-  addS('ASTOR','Astor Enerji','BIST',112.40,2.7,0.60,'109.4,110.2,111.5,112.4','104,107,110,112.4','96,102,108,112.4','65,82,98,112.4','25,52,85,112.4'),
-  addS('FROTO','Ford Otosan','BIST',1045.00,1.2,0.48,'1032,1036,1040,1045','1010,1022,1035,1045','960,990,1015,1045','740,850,950,1045','85,320,680,1045'),
-  addS('NVDA','Nvidia Corp.','US',138.60,3.8,0.65,'133.5,135,137,138.6','126,130.5,135,138.6','115,124,132,138.6','48,82,115,138.6','6.2,25,75,138.6'),
-  addS('AAPL','Apple Inc.','US',228.40,1.5,0.24,'225,226.2,227.5,228.4','222,224,226.5,228.4','216,220,224.5,228.4','178,195,214,228.4','74,135,185,228.4'),
-  addS('TSLA','Tesla Inc.','US',254.10,-2.1,0.35,'259.5,257.5,255.8,254.1','262,259,256.5,254.1','235,248,258,254.1','212,195,235,254.1','32,180,225,254.1'),
-  addS('MSFT','Microsoft Corp.','US',426.00,0.7,0.22,'423,424.1,425.2,426','418,420.5,423.5,426','410,415,421,426','338,372,402,426','158,245,338,426'),
-  addS('AMZN','Amazon.com Inc.','US',192.30,1.9,0.26,'188.7,190,191.2,192.3','184,187,190,192.3','176,182,188,192.3','145,162,178,192.3','88,125,152,192.3'),
-  addS('GOOGL','Alphabet Inc.','US',182.50,1.4,0.25,'179.9,180.8,181.6,182.5','175,177.5,180,182.5','168,173,178,182.5','138,152,168,182.5','68,115,145,182.5'),
-  addS('META','Meta Platforms','US',585.00,2.3,0.38,'571.8,576,580.5,585','555,565,575,585','520,545,565,585','345,440,515,585','185,260,380,585'),
-  addS('BTC','Bitcoin (USD)','CRYPTO',94200.00,4.2,0.62,'90400,91800,93100,94200','87500,89800,92100,94200','76000,82500,89000,94200','42000,58000,74000,94200','9500,29000,45000,94200'),
-  addS('ETH','Ethereum (USD)','CRYPTO',3380.00,2.8,0.48,'3288,3315,3350,3380','3150,3220,3310,3380','2850,3050,3220,3380','2200,2650,3050,3380','380,1450,2200,3380'),
-  addS('SOL','Solana (USD)','CRYPTO',198.40,5.1,0.68,'188.7,191.5,195,198.4','175,182,191,198.4','145,165,182,198.4','85,125,165,198.4','2.5,35,110,198.4'),
-  addS('XAU','Ons Altın ($)','CRYPTO',2685.00,0.9,0.18,'2661,2670,2678,2685','2640,2655,2672,2685','2580,2615,2650,2685','2040,2280,2490,2685','1520,1850,2040,2685'),
-  addS('XAG','Ons Gümüş ($)','CRYPTO',31.40,1.3,0.22,'30.9,31.1,31.25,31.4','30.2,30.6,31.0,31.4','28.5,29.5,30.5,31.4','23.5,26.0,28.8,31.4','17.5,22.0,25.5,31.4'),
-  addS('AFT','Ak Portföy Yeni Teknolojiler Fonu','FUND',0.68,2.1,0.58,'0.66,0.67,0.675,0.68','0.64,0.65,0.665,0.68','0.59,0.62,0.65,0.68','0.41,0.50,0.59,0.68','0.08,0.22,0.44,0.68'),
-  addS('YAY','Yapı Kredi Yabancı Teknoloji Fonu','FUND',0.94,1.9,0.56,'0.92,0.925,0.932,0.94','0.89,0.905,0.92,0.94','0.82,0.86,0.90,0.94','0.58,0.70,0.82,0.94','0.11,0.31,0.60,0.94'),
-  addS('IIH','İstanbul Portföy Üçüncü Hisse Fonu','FUND',14.20,1.7,0.62,'13.96,14.04,14.12,14.20','13.4,13.65,13.9,14.20','12.2,12.9,13.5,14.20','8.4,10.2,12.3,14.20','1.1,3.8,8.5,14.20'),
-  addS('TTE','İş Portföy BIST Teknoloji Fonu','FUND',1.15,2.5,0.64,'1.12,1.13,1.14,1.15','1.06,1.09,1.12,1.15','0.95,1.02,1.08,1.15','0.62,0.80,0.98,1.15','0.09,0.28,0.65,1.15'),
-  addS('KZL','Kuveyt Türk Altın Katılım Fonu','FUND',4.35,1.1,0.45,'4.30,4.32,4.34,4.35','4.22,4.26,4.31,4.35','4.05,4.15,4.25,4.35','3.10,3.55,3.95,4.35','0.65,1.45,2.80,4.35')
-];
-
-var curMkt = 'BIST', activeStock = null, curTf = '1G';
-
-function isTL(st) { return st.mkt === 'BIST' || st.mkt === 'FUND'; }
-
-function fmtPrice(p) {
-  var dec = p < 2 ? 4 : 2;
-  return p.toLocaleString('tr-TR', {minimumFractionDigits: dec, maximumFractionDigits: dec});
-}
-
-function getTvSymbol(st) {
-  if (st.mkt === 'US') return 'NASDAQ:' + st.sym;
-  if (st.sym === 'BTC') return 'BINANCE:BTCUSDT';
-  if (st.sym === 'ETH') return 'BINANCE:ETHUSDT';
-  if (st.sym === 'SOL') return 'BINANCE:SOLUSDT';
-  if (st.sym === 'XAU') return 'TVC:GOLD';
-  if (st.sym === 'XAG') return 'TVC:SILVER';
-  return st.sym;
-}
-
-function renderTradingViewChart(st, tf) {
-  var container = el('tv_chart_container');
-  container.innerHTML = '';
-
-  if (!isTL(st)) {
-    var intervals = {'1G':'15', '1H':'60', '1A':'240', '1Y':'D', '5Y':'W'};
-    var tvInt = intervals[tf] || 'D';
-    var sym = encodeURIComponent(getTvSymbol(st));
-    var ifr = document.createElement('iframe');
-    ifr.style.cssText = 'width:100%;height:100%;border:0;display:block';
-    ifr.src = 'https://s.' + 'tradingview.' + 'com/widgetembed/?symbol=' + sym + '&interval=' + tvInt + '&hidetoptoolbar=1&hidesidetoolbar=1&theme=dark&style=1&locale=tr';
- container.appendChild(ifr);
-    return;
-  }
-
-  var arr = st['p' + tf];
-  var min = Math.min.apply(null, arr), max = Math.max.apply(null, arr), rng = max - min || 0.0001;
-  var isUp = arr[arr.length - 1] >= arr[0];
-  var col = isUp ? '#10b981' : '#ef4444';
-  var pts = arr.map(function(v, i) {
-    return (10 + (i / (arr.length - 1)) * 300) + ',' + (180 - ((v - min) / rng) * 140);
-  }).join(' ');
-
-  container.innerHTML = '<svg viewBox="0 0 320 210" style="width:100%;height:100%;background:#090d16">' +
-    '<polyline fill="none" stroke="' + col + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '"/>' +
-    '<text x="12" y="24" fill="#94a3b8" font-size="11" font-weight="bold">' + st.sym + ' • Geçmiş Trend (' + tf + ')</text>' +
-    '<text x="12" y="200" fill="' + col + '" font-size="11" font-weight="bold">En Düşük: ' + fmtPrice(min) + ' ₺  |  En Yüksek: ' + fmtPrice(max) + ' ₺</text>' +
-    '</svg>';
-}
-function saveState() { localStorage.setItem('valora_v4', JSON.stringify(state)); }
-function closeTrade() { el('tradeModal').style.display = 'none'; }
-function closeFx() { el('fxModal').style.display = 'none'; }
-function closePro() { el('proModal').style.display = 'none'; }
-
-function marketSession(st, date) {
-  date = date || new Date();
-  if (st.mkt === 'CRYPTO') return {open:true, label:'Kripto 7/24'};
-  var day = new Intl.DateTimeFormat('en-US', {timeZone: st.mkt === 'US' ? 'America/New_York' : 'Europe/Istanbul', weekday:'short'}).format(date);
-  if (day === 'Sat' || day === 'Sun') return {open:false, label:'Hafta sonu kapalı'};
-  var zone = st.mkt === 'US' ? 'America/New_York' : 'Europe/Istanbul';
-  var parts = new Intl.DateTimeFormat('en-GB', {timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date);
-  var hour = Number(parts.find(function(p){return p.type==='hour';}).value);
-  var minute = Number(parts.find(function(p){return p.type==='minute';}).value);
-  var mins = hour * 60 + minute;
-  var open = st.mkt === 'US' ? 570 : 600;
-  var close = st.mkt === 'US' ? 960 : 1080;
-  return {open:mins >= open && mins < close, label:st.mkt === 'US' ? 'ABD 09:30–16:00 ET' : 'BIST 10:00–18:00 TR'};
-}
-function isMarketOpen(st) { return marketSession(st, new Date()).open; }
-function renderMarketClock() {
-  var now = new Date();
-  if (el('marketClock')) el('marketClock').textContent = now.toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul'});
-  var st = activeStock || stocks.find(function(s){return s.mkt === curMkt;}) || stocks[0];
-  var session = marketSession(st, now);
-  if (el('marketStatusText')) {
-    el('marketStatusText').textContent = (session.open ? '🟢 AÇIK' : '🔴 KAPALI') + ' • ' + st.mkt;
-    el('marketStatusText').style.color = session.open ? 'var(--ok)' : 'var(--bad)';
-    el('marketSessionLabel').textContent = session.label;
-    el('marketStatusNote').textContent = session.open
-      ? 'Seans açık. Bekleyen emirler ve koruma seviyeleri kontrol ediliyor.'
-      : 'Seans kapalı. Emirlerin kaydedilir; ilgili piyasa açılınca koşullar kontrol edilir.';
-  }
-}
-function saveNick() {
-  var v = el('nickInp').value.trim();
-  if (!v) return;
-  state.nick = v;
-  saveState();
-  renderPortfolioAndLb();
-}
-
-function updateLimitsUI() {
-  if (state.isPro) {
-    el('qLimTxt').textContent = '💬 Soru: SINIRSIZ (PRO)';
-    el('pLimTxt').textContent = '📸 Grafik: SINIRSIZ (PRO)';
-    el('topProBtn').textContent = '👑 Valora PRO Aktif';
-  } else {
-    el('qLimTxt').textContent = '💬 Soru: ' + state.qLeft + ' / 10';
-    el('pLimTxt').textContent = '📸 Grafik: ' + state.pLeft + ' / 3';
-  }
-}
-
-function getPortfolioTotalTL() {
-  var total = state.tl + (state.usd * USD_RATE);
-  for (var sym in state.holdings) {
-    var pos = state.holdings[sym];
-    var st = stocks.find(function(s) { return s.sym === sym; });
-    var qty = (pos && pos.qty) ? pos.qty : 0;
-    if (st && qty > 0) total += isTL(st) ? (st.price * qty) : (st.price * qty * USD_RATE);
-  }
-  return total;
-}
-function renderWallet() {
-  var tot = getPortfolioTotalTL();
-  var pnl = tot - 100000;
-  var pnlPct = (pnl / 100000) * 100;
-  el('totVal').textContent = tot.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₺';
-  el('tlCash').textContent = state.tl.toLocaleString('tr-TR', {maximumFractionDigits:0}) + ' ₺';
-  el('usdCash').textContent = state.usd.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' $';
-  if (el('totPnlBadge')) {
-    var sign = pnl >= 0 ? '+' : '';
-    el('totPnlBadge').textContent = 'Kâr / Zarar: ' + sign + pnl.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₺ (' + sign + pnlPct.toFixed(2) + '%)';
-    el('totPnlBadge').style.color = pnl >= 0 ? 'var(--ok)' : 'var(--bad)';
-  }
-}
-function renderStocks() {
-  var q = (el('mktSearch') ? el('mktSearch').value.trim().toUpperCase() : '');
-  var list = stocks.filter(function(s) {
-    if (q) return s.sym.indexOf(q) !== -1 || s.name.toUpperCase().indexOf(q) !== -1;
-    return s.mkt === curMkt;
-  });
-  var box = el('stockList');
-  box.innerHTML = '';
-  if (!list.length) {
-    box.innerHTML = '<div style="text-align:center;color:var(--mut);padding:20px;font-size:.85rem">Aramana uygun varlık bulunamadı.</div>';
-    return;
-  }
-  list.forEach(function(s) {
-    var cur = isTL(s) ? '₺' : '$';
-    var cls = s.chg >= 0 ? 'up' : 'dn';
-    var sign = s.chg >= 0 ? '+' : '';
-    var pos = state.holdings[s.sym];
-    var hasPos = (pos && pos.qty) ? pos.qty > 0 : false;
-
-    var card = document.createElement('div');
-    card.className = 'stock-card';
-    card.onclick = function() { openTrade(s.sym); };
-
-    var left = document.createElement('div');
-    left.className = 's-left';
-    var ico = document.createElement('div');
-    ico.className = 's-ico';
-    ico.textContent = s.sym.slice(0, 5);
-
-    var info = document.createElement('div');
-    var nm = document.createElement('div');
-    nm.className = 's-name';
-    nm.textContent = s.sym + (hasPos ? ' • Portföyde' : '');
-    var fl = document.createElement('div');
-    fl.className = 's-full';
-    fl.textContent = s.name;
-    info.appendChild(nm); info.appendChild(fl);
-    left.appendChild(ico); left.appendChild(info);
-
-    var right = document.createElement('div');
-    right.className = 's-right';
-    var pr = document.createElement('div');
-    pr.className = 's-price';
-    pr.textContent = fmtPrice(s.price) + ' ' + cur;
-    var ch = document.createElement('div');
-    ch.className = 's-chg ' + cls;
-    ch.textContent = sign + s.chg.toFixed(2) + '%';
-    right.appendChild(pr); right.appendChild(ch);
-
-    card.appendChild(left); card.appendChild(right);
-    box.appendChild(card);
-  });
-}
-
-function setMkt(m) {
-  curMkt = m;
-  if (el('mktSearch')) el('mktSearch').value = '';
-  el('mtBist').className = 'm-tab' + (m === 'BIST' ? ' on' : '');
-  el('mtUs').className = 'm-tab' + (m === 'US' ? ' on' : '');
-  el('mtCrypto').className = 'm-tab' + (m === 'CRYPTO' ? ' on' : '');
-  el('mtFund').className = 'm-tab' + (m === 'FUND' ? ' on' : '');
-  renderStocks();
-}
-
-function switchTab(idx) {
-  var tabs = ['tabMarket', 'tabAi', 'tabPort'];
-  tabs.forEach(function(id, i) {
-    el(id).style.display = i === idx ? 'block' : 'none';
-    el('nav' + i).className = 'nav-item' + (i === idx ? ' on' : '');
-  });
-  if (idx === 2) renderPortfolioAndLb();
-}
-
-function convertFx() { el('fxModal').style.display = 'flex'; }
-
-function doFx(dir) {
-  var amt = +el('fxAmt').value || 0;
-  if (amt <= 0) return;
-  if (dir === 'TL2USD') {
-    if (state.tl < amt) return alert('Yetersiz TL bakiyesi!');
-    state.tl -= amt; state.usd += (amt / USD_RATE);
-  } else {
-    if (state.usd < amt) return alert('Yetersiz Dolar bakiyesi!');
-    state.usd -= amt; state.tl += (amt * USD_RATE);
-  }
-  saveState(); renderWallet(); closeFx();
-}
-function openTrade(sym) {
-  activeStock = stocks.find(function(s) { return s.sym === sym; });
-  if (!activeStock) return;
-  var cur = isTL(activeStock) ? '₺' : '$';
-  var avail = isTL(activeStock) ? state.tl : state.usd;
-  el('tmTitle').textContent = activeStock.sym;
-  el('tmSub').textContent = activeStock.name;
-  el('tmCashAvail').textContent = 'Bakiye: ' + avail.toLocaleString('tr-TR', {maximumFractionDigits:2}) + ' ' + cur;
-  el('tmQty').value = activeStock.mkt === 'FUND' ? 100 : 1;
-  el('tradeModal').style.display = 'flex';
-  var savedProtection = state.protections[activeStock.sym] || {};
-  el('takeProfitPrice').value = savedProtection.takeProfit || '';
-  el('stopLossPrice').value = savedProtection.stopLoss || '';
-  el('protectionMsg').textContent = savedProtection.takeProfit || savedProtection.stopLoss ? 'Kayıtlı koruma seviyeleri yüklendi.' : '';
-  updateTradeTotal(); updatePosBox(); setChartTf('1G'); updateSim(); updateValoraCard();
-}
-function updateValoraCard() {
-  if (!activeStock || !el('bullBar')) return;
-  var bull = Math.min(88, Math.max(18, Math.round(54 + activeStock.chg * 6.5)));
-  var bear = 100 - bull;
-  el('bullBar').style.width = bull + '%';
-  el('bearBar').style.width = bear + '%';
-  el('bullTxt').textContent = '🐂 Alıcı Gücü: %' + bull;
-  el('bearTxt').textContent = '🐻 Satıcı: %' + bear;
-
-  var b = el('valoraSigBadge');
-  if (bull >= 68) {
-    b.textContent = '🚀 GÜÇLÜ AL'; b.style.background = 'rgba(16,185,129,.18)'; b.style.color = 'var(--ok)';
-  } else if (bull >= 52) {
-    b.textContent = '📈 ALIM BÖLGESİ'; b.style.background = 'rgba(16,185,129,.12)'; b.style.color = 'var(--ok)';
-  } else if (bull >= 42) {
-    b.textContent = '⚖️ NÖTR / BEKLE'; b.style.background = 'rgba(245,158,11,.15)'; b.style.color = 'var(--wrn)';
-  } else {
-    b.textContent = '⚠️ TEMKİNLİ OL'; b.style.background = 'rgba(239,68,68,.18)'; b.style.color = 'var(--bad)';
-  }
-}
-
-function setChartTf(tf) {
-  curTf = tf;
-  document.querySelectorAll('.tf-btn').forEach(function(b) {
-    b.className = 'tf-btn' + (b.getAttribute('data-tf') === tf ? ' on' : '');
-  });
-  var lbls = {'1G':'1 Günlük Getiri', '1H':'1 Haftalık Getiri', '1A':'1 Aylık Getiri', '1Y':'1 Yıllık Getiri', '5Y':'5 Yıllık Getiri'};
-  var names = {'1G':'1 Gün Önce', '1H':'1 Hafta Önce', '1A':'1 Ay Önce', '1Y':'1 Yıl Önce', '5Y':'5 Yıl Önce'};
-  el('tmPeriodLbl').textContent = lbls[tf];
-
-  var arr = activeStock['p' + tf];
-  var firstVal = arr[0];
-  var diffPct = (activeStock.price - firstVal) / firstVal;
-  var pct = diffPct * 100;
-  var chgEl = el('tmPeriodChg');
-  chgEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
-  chgEl.style.color = pct >= 0 ? 'var(--ok)' : 'var(--bad)';
-
-  var cur = isTL(activeStock) ? '₺' : '$';
-  var baseInvest = isTL(activeStock) ? 10000 : 1000;
-  var profit = baseInvest * diffPct;
-  el('histTitle').textContent = names[tf] + ' ' + baseInvest.toLocaleString('tr-TR') + ' ' + cur + ' yatırsaydın:';
-  var resEl = el('histResult');
-  resEl.textContent = (profit >= 0 ? '+' : '') + profit.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ' + cur + (profit >= 0 ? ' Kâr' : ' Zarar');
-  resEl.style.color = profit >= 0 ? 'var(--ok)' : 'var(--bad)';
-
-  renderTradingViewChart(activeStock, tf);
-}
-
-function updatePosBox() {
-  var pos = state.holdings[activeStock.sym];
-  var qty = (pos && pos.qty) ? pos.qty : 0;
-  var cost = (pos && pos.cost) ? pos.cost : 0;
-  if (qty <= 0) { el('posBox').style.display = 'none'; return; }
-  el('posBox').style.display = 'block';
-  var cur = isTL(activeStock) ? '₺' : '$';
-  var pnl = (qty * activeStock.price) - cost;
-  var pnlPct = cost > 0 ? (pnl / cost) * 100 : 0;
-  el('posQty').textContent = qty + ' Adet';
-  el('posCost').textContent = cost.toFixed(2) + ' ' + cur;
-  var pnlEl = el('posPnl');
-  pnlEl.textContent = (pnl >= 0 ? '+' : '') + pnl.toFixed(2) + ' ' + cur + ' (' + pnlPct.toFixed(1) + '%)';
-  pnlEl.style.color = pnl >= 0 ? 'var(--ok)' : 'var(--bad)';
-}
-
-function updateSim() {
-  if (!activeStock) return;
-  var yr = +el('simYr').value || 3, inv = +el('simInv').value || 0, cur = isTL(activeStock) ? '₺' : '$';
-  el('simCagr').textContent = 'Yıllık Ort. +%' + Math.round(activeStock.cagr * 100);
-  el('simYrLbl').textContent = yr + ' Yıl';
-  el('simRes').textContent = (inv * Math.pow(1 + activeStock.cagr, yr)).toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ' + cur;
-}
-
-function orderCurrency(st) { return isTL(st) ? '₺' : '$'; }
-function orderFee(st) { return isTL(st) ? 0 : 1.5; }
-function getOrderPrice(st, order) {
-  return order.type === 'LIMIT' ? order.limitPrice : st.price;
-}
-function updateTradeTotal() {
-  if (!activeStock) return;
-  var qty = Math.max(0.01, +el('tmQty').value || 1);
-  var typeEl = el('tmOrderType');
-  var type = typeEl ? typeEl.value : 'MARKET';
-  var limitEl = el('tmLimitPrice');
-  if (limitEl) limitEl.style.display = type === 'LIMIT' ? 'block' : 'none';
-  var price = type === 'LIMIT' && limitEl && +limitEl.value > 0 ? +limitEl.value : activeStock.price;
-  var cur = orderCurrency(activeStock), fee = orderFee(activeStock);
-  var total = price * qty + fee;
-  el('tmPrice').textContent = fmtPrice(activeStock.price) + ' ' + cur;
-  el('tmTotal').textContent = 'Tahmini tutar: ' + total.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ' + cur +
-    (type === 'LIMIT' ? ' • Limit: ' + fmtPrice(price) + ' ' + cur : '');
-}
-function addHistory(side, st, qty, price, pnl, note) {
-  state.history = state.history || [];
-  state.history.unshift({
-    time: new Date().toLocaleString('tr-TR', {timeZone:'Europe/Istanbul', hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit'}),
-    sym: st.sym, side: side, qty: qty, price: price, cur: orderCurrency(st),
-    pnl: pnl === undefined ? null : pnl, note: note || ''
-  });
-  if (state.history.length > 50) state.history.length = 50;
-}
-function executeAtPrice(side, st, qty, price, source) {
-  var sym = st.sym, tlMkt = isTL(st), fee = orderFee(st);
-  var curPos = state.holdings[sym] || {qty:0, cost:0};
-  if (side === 'BUY') {
-    var cost = price * qty + fee;
-    if (tlMkt && state.tl + 1e-8 < cost) return {ok:false, message:'Yetersiz TL bakiyesi.'};
-    if (!tlMkt && state.usd + 1e-8 < cost) return {ok:false, message:'Yetersiz USD bakiyesi.'};
-    if (tlMkt) state.tl -= cost; else state.usd -= cost;
-    curPos.qty += qty; curPos.cost += cost; state.holdings[sym] = curPos;
-    addHistory('AL', st, qty, price, null, source);
-  } else {
-    if (curPos.qty + 1e-8 < qty) return {ok:false, message:'Satılacak yeterli varlığınız yok.'};
-    var proceeds = Math.max(0, price * qty - fee);
-    var ratio = qty / curPos.qty;
-    var soldCost = curPos.cost * ratio;
-    var pnl = proceeds - soldCost;
-    curPos.qty -= qty; curPos.cost -= soldCost;
-    if (curPos.qty <= 0.0000001) delete state.holdings[sym];
-    else state.holdings[sym] = curPos;
-    if (tlMkt) state.tl += proceeds; else state.usd += proceeds;
-    addHistory('SAT', st, qty, price, pnl, source);
-  }
-  return {ok:true};
-}
-function queueOrder(side, st, qty, type, limitPrice) {
-  var order = {
-    id: 'V' + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
-    sym: st.sym, side: side, qty: qty, type: type,
-    limitPrice: limitPrice || null, createdAt: Date.now(),
-    status: 'PENDING'
-  };
-  state.pendingOrders.push(order);
-  saveState(); renderOrderPanels();
-  return order;
-}
-function execTrade(side) {
-  if (!activeStock) return;
-  var qty = +el('tmQty').value;
-  if (!Number.isFinite(qty) || qty <= 0) return alert('Geçerli bir adet girin.');
-  var type = el('tmOrderType') ? el('tmOrderType').value : 'MARKET';
-  var limitPrice = type === 'LIMIT' ? +el('tmLimitPrice').value : null;
-  if (type === 'LIMIT' && (!Number.isFinite(limitPrice) || limitPrice <= 0)) return alert('Limit emir için geçerli bir limit fiyatı girin.');
-  if (side === 'SELL') {
-    var pos = state.holdings[activeStock.sym];
-    if (!pos || pos.qty + 1e-8 < qty) return alert('Satılacak yeterli varlığınız yok.');
-  }
-  var order = queueOrder(side, activeStock, qty, type, limitPrice);
-  processPendingOrders();
-  saveState(); renderWallet(); renderStocks(); renderPortfolioAndLb(); updatePosBox();
-  var stillPending = state.pendingOrders.some(function(o){return o.id === order.id;});
-  if (stillPending) {
-    alert('Emir bekleyen emirler listesine eklendi. Piyasa/limit koşulu oluştuğunda işlenecek.');
-  } else {
-    alert('Emir simülasyonda gerçekleştirildi.');
-  }
-}
-function cancelPendingOrder(id) {
-  state.pendingOrders = state.pendingOrders.filter(function(o){return o.id !== id;});
-  saveState(); renderOrderPanels();
-}
-function processPendingOrders() {
-  var remaining = [];
-  (state.pendingOrders || []).forEach(function(order) {
-    var st = stocks.find(function(s){return s.sym === order.sym;});
-    if (!st) return;
-    var session = marketSession(st, new Date());
-    if (!session.open) { remaining.push(order); return; }
-    var executable = order.type === 'MARKET' ||
-      (order.side === 'BUY' && st.price <= order.limitPrice) ||
-      (order.side === 'SELL' && st.price >= order.limitPrice);
-    if (!executable) { remaining.push(order); return; }
-    var result = executeAtPrice(order.side, st, order.qty, st.price, order.type === 'LIMIT' ? 'Limit emir' : 'Bekleyen piyasa emri');
-    if (!result.ok) {
-      order.status = 'REJECTED'; order.reason = result.message;
-      state.history.unshift({time:new Date().toLocaleTimeString('tr-TR'),sym:st.sym,side:'RED',qty:order.qty,price:st.price,cur:orderCurrency(st),pnl:null,note:result.message});
-    }
-  });
-  state.pendingOrders = remaining;
-  saveState();
-  renderOrderPanels();
-  renderWallet();
-  renderStocks();
-  if (activeStock) updatePosBox();
-}
-function saveProtection() {
-  if (!activeStock) return;
-  var pos = state.holdings[activeStock.sym];
-  if (!pos || pos.qty <= 0) return alert('Önce bu varlıktan portföyünde bulunmalı.');
-  var tp = +el('takeProfitPrice').value || null;
-  var sl = +el('stopLossPrice').value || null;
-  if (!tp && !sl) return alert('Kâr durdur veya zarar durdur fiyatlarından en az birini girin.');
-  if (tp && tp <= activeStock.price) return alert('Kâr durdur fiyatı mevcut fiyatın üzerinde olmalı.');
-  if (sl && sl >= activeStock.price) return alert('Zarar durdur fiyatı mevcut fiyatın altında olmalı.');
-  state.protections[activeStock.sym] = {takeProfit:tp, stopLoss:sl, qty:pos.qty, createdAt:Date.now()};
-  saveState(); renderOrderPanels();
-  el('protectionMsg').textContent = 'Koruma emirleri kaydedildi. Tetiklenince piyasa açıkken satış simüle edilir.';
-}
-function clearProtection() {
-  if (!activeStock) return;
-  delete state.protections[activeStock.sym];
-  saveState(); renderOrderPanels();
-  el('takeProfitPrice').value = ''; el('stopLossPrice').value = '';
-  if (el('protectionMsg')) el('protectionMsg').textContent = 'Koruma emirleri kaldırıldı.';
-}
-function processProtections() {
-  Object.keys(state.protections || {}).forEach(function(sym) {
-    var protection = state.protections[sym];
-    var st = stocks.find(function(s){return s.sym === sym;});
-    var pos = state.holdings[sym];
-    if (!st || !pos || pos.qty <= 0) { delete state.protections[sym]; return; }
-    var hitTP = protection.takeProfit && st.price >= protection.takeProfit;
-    var hitSL = protection.stopLoss && st.price <= protection.stopLoss;
-    if (!hitTP && !hitSL) return;
-    if (!marketSession(st, new Date()).open) return;
-    var result = executeAtPrice('SELL', st, Math.min(pos.qty, protection.qty || pos.qty), st.price, hitTP ? 'Kâr durdur' : 'Zarar durdur');
-    if (result.ok) delete state.protections[sym];
-  });
-  saveState(); renderOrderPanels();
-}
-function renderOrderPanels() {
-  var pending = el('pendingOrders');
-  var protections = el('activeProtections');
-  if (!pending || !protections) return;
-  pending.innerHTML = state.pendingOrders.length ? state.pendingOrders.map(function(o) {
-    var st = stocks.find(function(s){return s.sym === o.sym;});
-    var cur = st ? orderCurrency(st) : '';
-    var typeTxt = o.type === 'LIMIT' ? 'Limit ' + fmtPrice(o.limitPrice) + ' ' + cur : 'Piyasa';
-    return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--brd);font-size:.76rem">' +
-      '<div><b>' + o.sym + '</b> • ' + (o.side === 'BUY' ? 'ALIŞ' : 'SATIŞ') + '<br><span style="color:var(--mut)">' + o.qty + ' adet • ' + typeTxt + '</span></div>' +
-      '<button onclick="cancelPendingOrder(\'' + o.id + '\')" style="border:1px solid var(--brd);border-radius:7px;background:var(--card2);color:var(--mut);padding:6px 8px">İptal</button></div>';
-  }).join('') : '<div style="font-size:.8rem;color:var(--mut)">Bekleyen emir bulunmuyor.</div>';
-  var keys = Object.keys(state.protections || {});
-  protections.innerHTML = keys.length ? keys.map(function(sym) {
-    var p = state.protections[sym], st = stocks.find(function(s){return s.sym === sym;});
-    var cur = st ? orderCurrency(st) : '';
-    return '<div style="padding:8px 0;border-bottom:1px solid var(--brd);font-size:.78rem"><b>' + sym + '</b> • ' + (p.qty || 0) + ' adet<br>' +
-      '<span style="color:var(--ok)">Kâr durdur: ' + (p.takeProfit ? fmtPrice(p.takeProfit) + ' ' + cur : 'Kapalı') + '</span> • ' +
-      '<span style="color:var(--bad)">Zarar durdur: ' + (p.stopLoss ? fmtPrice(p.stopLoss) + ' ' + cur : 'Kapalı') + '</span></div>';
-  }).join('') : '<div style="font-size:.8rem;color:var(--mut)">Aktif koruma emri bulunmuyor.</div>';
-}
-function openProModal() { el('proModal').style.display = 'flex'; }
-function activateProDemo() { state.isPro = true; saveState(); updateLimitsUI(); closePro(); alert('Valora PRO aktif edildi!'); }
-function askAiText() {
-  var q = el('aiQuery').value.trim();
-  if (!q) return;
-  if (!state.isPro && state.qLeft <= 0) return openProModal();
-  if (!state.isPro) { state.qLeft--; saveState(); updateLimitsUI(); }
-
-  var upQ = q.toUpperCase();
-  var box = el('aiResp');
-  box.style.display = 'block';
-  box.innerHTML = '⏳ <b>Valora AI</b> piyasa verilerini ve portföyünü analiz ediyor...';
-
-  setTimeout(function() {
-    // 1. PORTFÖY YORUMU İSTENİRSE
-    if (upQ.indexOf('PORTFÖY') !== -1 || upQ.indexOf('PORTFOY') !== -1 || upQ.indexOf('DURUM') !== -1) {
-      var tot = getPortfolioTotalTL();
-      var cashRatio = ((state.tl + state.usd * USD_RATE) / tot) * 100;
-      var holdCount = Object.keys(state.holdings).filter(function(k) { return state.holdings[k].qty > 0; }).length;
-      var advice = cashRatio > 70
-        ? 'Portföyünün %' + cashRatio.toFixed(0) + ' kısmı nakitte bekliyor. Enflasyona karşı korunmak için BIST veya Fonlar sekmesinden kademeli alım düşünebilirsin.'
-        : (holdCount < 2
-          ? 'Tek varlığa yoğunlaşmış görünüyorsun. Riski dağıtmak için farklı sektörlerden en az 3 farklı hisse veya fon eklemen daha sağlıklı olur.'
-          : 'Varlık dağılımın dengeli görünüyor (' + holdCount + ' farklı varlık). Kâr al seviyelerini takip etmeye devam et.');
-      box.innerHTML = '🤖 <b>Kişisel Portföy Analizi:</b><br>• Toplam Değer: <b>' + tot.toLocaleString('tr-TR', {maximumFractionDigits:0}) + ' ₺</b><br>• Nakit Oranı: <b>%' + cashRatio.toFixed(0) + '</b><br>• AI Tavsiyesi: ' + advice + ' <i>(YTD)</i>';
-      return;
-    }
-
-    // 2. ÖNERİ / NE ALAYIM İSTENİRSE
-    if (upQ.indexOf('ÖNER') !== -1 || upQ.indexOf('ONER') !== -1 || upQ.indexOf('NE AL') !== -1 || upQ.indexOf('YÜKSEL') !== -1) {
-      var top3 = stocks.slice().sort(function(a, b) { return b.chg - a.chg; }).slice(0, 3);
-      var listHtml = top3.map(function(s, i) {
-        var cur = isTL(s) ? '₺' : '$';
-        return (i + 1) + '. <b>' + s.sym + '</b> (' + fmtPrice(s.price) + ' ' + cur + ') → Günlük <b>+%' + s.chg.toFixed(2) + '</b>';
-      }).join('<br>');
-      box.innerHTML = '🚀 <b>Günün En Güçlü Trendleri (Momentum Taraması):</b><br>' + listHtml + '<br><small style="color:var(--mut)">Not: Yüksek momentumlu varlıklarda kademeli alım stratejisi önerilir. (YTD)</small>';
-      return;
-    }
-
-    // 3. BELİRLİ BİR HİSSE / FON / COİN ANALİZİ
-    var found = stocks.find(function(s) {
-      return upQ.indexOf(s.sym) !== -1 || upQ.indexOf(s.name.toUpperCase().split(' ')[0]) !== -1;
-    });
-
-    if (!found) {
-      box.innerHTML = '🤖 <b>Valora AI Asistan:</b><br>Sorunu tam eşleştiremedim. Şunları deneyebilirsin:<br>• Hisse/Fon kodu yaz: <b>"THYAO"</b>, <b>"AFT"</b>, <b>"BTC"</b><br>• Portföyünü sor: <b>"Portföyümü yorumla"</b><br>• Fırsat ara: <b>"Ne alayım?"</b>';
-      return;
-    }
-
-    var cur = isTL(found) ? '₺' : '$';
-    var y1Pct = (((found.price - found.p1Y[0]) / found.p1Y[0]) * 100).toFixed(1);
-    var trend = found.chg >= 1.5 ? 'Güçlü Yükseliş (Boğa)' : (found.chg >= 0 ? 'Yatay / Pozitif' : 'Düzeltme / Baskılı');
-    var rsiSim = Math.min(82, Math.max(28, Math.round(52 + found.chg * 4.5)));
-    var signal = rsiSim > 70 ? 'Aşırı Alım (Kâr Satışı Gelebilir)' : (rsiSim < 38 ? 'Dip Bölgesi (Alım Fırsatı Olabilir)' : 'Nötr / Trend Takibi');
-
-    box.innerHTML = '📊 <b>' + found.sym + ' (' + found.name + ') Teknik Raporu:</b><br>' +
-      '• Anlık Fiyat: <b>' + fmtPrice(found.price) + ' ' + cur + '</b> (1Y Getiri: <b>+%' + y1Pct + '</b>)<br>' +
-      '• Trend & RSI (' + rsiSim + '): <b>' + trend + '</b> — ' + signal + '<br>' +
-      '• Kritik Destek: <b>' + fmtPrice(found.price * 0.94) + ' ' + cur + '</b> | Direnç: <b>' + fmtPrice(found.price * 1.08) + ' ' + cur + '</b><br>' +
-      '<small style="color:var(--mut)">Simülasyon verilerine dayalı yapay zeka yorumudur. (YTD)</small>';
-  }, 650);
-}
-
+<!-- VALORA TOPLU İŞLEM & BEKLEYEN EMİR MOTORU -->
+<div id="valora-order-engine" style="max-width: 600px; margin: 20px auto; padding: 16px; background: #12151e; border: 1px solid #23293a; border-radius: 12px; color: #fff; font-family: sans-serif;">
   
+  <!-- Piyasa Durumu Kontrolü -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <div>
+      <span style="font-size: 11px; color: #8b949e;">EMİR İŞLEM MODU</span>
+      <div id="seans-durum-etiketi" style="font-weight: bold; font-size: 14px; color: #f59e0b;">🔴 Piyasa Kapalı (Emirler Bekler)</div>
+    </div>
+    <button onclick="toggleMarketMode()" style="background: #1f2937; color: #60a5fa; border: 1px solid #374151; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer;">
+      🔄 Piyasayı Aç / Kapat
+    </button>
+  </div>
 
-function triggerPhoto() { if (!state.isPro && state.pLeft <= 0) return openProModal(); el('chartFile').click(); }
-function analyzeChartPhoto(inp) {
-  if (!inp.files || !inp.files.length) return;
-  if (!state.isPro && state.pLeft <= 0) return openProModal();
-  if (!state.isPro) { state.pLeft--; saveState(); updateLimitsUI(); }
+  <!-- Bekleyen Emirler Listesi -->
+  <div style="border-top: 1px solid #23293a; padding-top: 12px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+      <strong style="font-size: 14px;">⏳ Bekleyen Emirler (<span id="pending-count">0</span>)</strong>
+      <span style="font-size: 11px; color: #8b949e;">Piyasa açılınca toplu işlenir</span>
+    </div>
+    <div id="pending-orders-list" style="font-size: 13px; color: #9ca3af;">
+      Henüz bekleyen emir bulunmuyor.
+    </div>
+  </div>
+</div>
 
-  var file = inp.files[0];
-  var box = el('aiResp');
-  box.style.display = 'block';
-  box.innerHTML = '⏳ <b>Valora Vision AI</b> grafikteki mum formasyonlarını ve renk yoğunluğunu tarıyor...';
+<script>
+  let isMarketOpen = false; // Varsayılan olarak kapalı başlar (Midas gibi bekletmeyi test etmek için)
+  let pendingOrders = JSON.parse(localStorage.getItem('valora_pending_orders')) || [];
+  let userBalance = parseFloat(localStorage.getItem('valora_balance')) || 100000;
+  let userPortfolio = JSON.parse(localStorage.getItem('valora_portfolio')) || {};
 
-  var reader = new FileReader();
-  reader.onload = function(e) {
-    var img = new Image();
-    img.onload = function() {
-      var canvas = document.createElement('canvas');
-      var w = 160, h = 100;
-      canvas.width = w;
-      canvas.height = h;
-      var ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
+  // 1. Toplu Alış / Satış ve Bekleyen Emir Fonksiyonu
+  function placeValoraOrder(symbol, side, quantity, price) {
+    quantity = parseInt(quantity);
+    price = parseFloat(price);
+    const totalAmount = quantity * price;
 
-      var data = ctx.getImageData(0, 0, w, h).data;
-      var greenCnt = 0, redCnt = 0, rightGreen = 0, rightRed = 0;
+    if (isNaN(quantity) || quantity <= 0) {
+      alert("Lütfen geçerli bir adet girin.");
+      return;
+    }
 
-      for (var y = 0; y < h; y++) {
-        for (var x = 0; x < w; x++) {
-          var idx = (y * w + x) * 4;
-          var r = data[idx], g = data[idx + 1], b = data[idx + 2];
-          if (g > r + 25 && g > b + 20 && g > 70) {
-            greenCnt++;
-            if (x > w * 0.7) rightGreen++;
-          } else if (r > g + 25 && r > b + 20 && r > 70) {
-            redCnt++;
-            if (x > w * 0.7) rightRed++;
-          }
-        }
+    // Toplu Alış Bakiye Kontrolü
+    if (side === 'AL' && totalAmount > userBalance) {
+      alert(`Yetersiz bakiye! Gerekli: ${totalAmount.toFixed(2)} ₺, Mevcut: ${userBalance.toFixed(2)} ₺`);
+      return;
+    }
+
+    // Toplu Satış Adet Kontrolü
+    if (side === 'SAT') {
+      const currentQty = userPortfolio[symbol] ? userPortfolio[symbol].qty : 0;
+      if (quantity > currentQty) {
+        alert(`Yetersiz hisse! Elinizdeki ${symbol} miktarı: ${currentQty} adet`);
+        return;
       }
+    }
 
-      var tot = greenCnt + redCnt || 1;
-      var bullPct = Math.round((greenCnt / tot) * 100);
-      var bearPct = 100 - bullPct;
-      var lastMomentum = rightGreen >= rightRed ? 'Pozitif (Son Mumlar Alıcılı)' : 'Negatif (Son Mumlar Satıcılı)';
-
-      var formasyon, yorum, risk;
-      if (bullPct >= 58) {
-        formasyon = 'Yükselen Kanal & Boğa Hakimiyeti';
-        yorum = 'Grafikte alıcı baskısı (%' + bullPct + ') net şekilde öne çıkıyor. Geri çekilmeler destek bölgesinde alım fırsatı olarak değerlendirilebilir.';
-        risk = 'Orta';
-      } else if (bearPct >= 58) {
-        formasyon = 'Düşen Trend & Satış Baskısı';
-        yorum = 'Grafikte kırmızı mum yoğunluğu (%' + bearPct + ') hakim. Dip oluşumu ve yeşil onay mumu görülmeden acele alım riskli olabilir.';
-        risk = 'Yüksek';
+    // Piyasa AÇIKSA toplu işlemi anında yap
+    if (isMarketOpen) {
+      executeOrder({ symbol, side, quantity, price, totalAmount, fromPending: false });
+      alert(`✅ Toplu İşlem Gerçekleşti: ${quantity} adet ${symbol} (${side}) - Toplam: ${totalAmount.toFixed(2)} ₺`);
+    } 
+    // Piyasa KAPALIYSA Midas gibi beklemeye al
+    else {
+      if (side === 'AL') {
+        userBalance -= totalAmount; // Bakiyeyi rezerve et
       } else {
-        formasyon = 'Yatay Konsolidasyon (Kararsız Bölge)';
-        yorum = 'Alıcı ve satıcılar dengede (%' + bullPct + ' Yeşil / %' + bearPct + ' Kırmızı). Kırılım yönü beklenerek işlem açılması daha güvenli.';
-        risk = 'Orta - Düşük';
+        userPortfolio[symbol].qty -= quantity; // Hisseyi rezerve et
       }
 
-      setTimeout(function() {
-        box.innerHTML = '📸 <b>Valora Görsel Grafik Raporu:</b><br>' +
-          '• Mum Dağılımı: <b style="color:var(--ok)">%' + bullPct + ' Alıcı (Yeşil)</b> | <b style="color:var(--bad)">%' + bearPct + ' Satıcı (Kırmızı)</b><br>' +
-          '• Son Fiyat Hareketi: <b>' + lastMomentum + '</b><br>' +
-          '• Tespit Edilen Yapı: <b>' + formasyon + '</b> (Risk: <b>' + risk + '</b>)<br>' +
-          '• AI Strateji Notu: ' + yorum + ' <i>(YTD)</i>';
-        inp.value = '';
-      }, 900);
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
+      pendingOrders.push({
+        id: Date.now(),
+        symbol,
+        side,
+        quantity,
+        price,
+        totalAmount,
+        time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+      });
 
-function renderPortfolioAndLb() {
-    var totNow = getPortfolioTotalTL();
-  var ranks = [
-    {min: 0, max: 100000, name: '🌱 Çaylak Yatırımcı'},
-    {min: 100000, max: 150000, name: '📈 Piyasa Stratejisti'},
-    {min: 150000, max: 175000, name: '🐺 Borsa Kurdu'},
-    {min: 175000, max: 200000, name: '💎 Usta Trader'},
-    {min: 200000, max: 500000, name: '🐋 Valora Balinası'}
-  ];
-  var curR = ranks[0];
-  for (var ri = 0; ri < ranks.length; ri++) { if (totNow >= ranks[ri].min) curR = ranks[ri]; }
-  if (el('rankTitle')) {
-    el('rankTitle').textContent = curR.name;
-    var pctR = Math.min(100, Math.max(8, ((totNow - curR.min) / (curR.max - curR.min)) * 100));
-    el('rankBar').style.width = pctR.toFixed(0) + '%';
-    var rem = Math.max(0, curR.max - totNow);
-    el('rankNextTxt').textContent = rem > 0 ? 'Sonraki: +' + rem.toLocaleString('tr-TR', {maximumFractionDigits:0}) + ' ₺' : '👑 Zirve Rütbe!';
-
-    var hCnt = Object.keys(state.holdings).filter(function(k) { return state.holdings[k].qty > 0; }).length;
-    var txCnt = state.history ? state.history.length : 0;
-    var badges = [
-      {ok: txCnt >= 1, txt: '⚡ İlk Hamle'},
-      {ok: hCnt >= 3, txt: '🛡️ Sepet Ustası'},
-      {ok: totNow > 100000, txt: '💚 Kâra Geçti'},
-      {ok: txCnt >= 5, txt: '🔥 Aktif Trader'}
-    ];
-    el('badgeList').innerHTML = badges.map(function(b) {
-      return '<span style="font-size:.7rem;font-weight:800;padding:4px 8px;border-radius:8px;border:1px solid ' + (b.ok ? 'var(--ok)' : 'var(--brd)') + ';background:' + (b.ok ? 'rgba(16,185,129,.15)' : '#0b0e14') + ';color:' + (b.ok ? '#fff' : 'var(--mut)') + '">' + b.txt + '</span>';
-    }).join('');
-  }
-
-  if (state.nick && el('nickInp')) el('nickInp').value = state.nick;
-
-  var tlVal = state.tl, usdVal = state.usd * USD_RATE, bistVal = 0, usVal = 0, cryVal = 0, fundVal = 0;
-  for (var sym in state.holdings) {
-    var pos = state.holdings[sym], st = stocks.find(function(s) { return s.sym === sym; });
-    if (st && pos && pos.qty > 0) {
-      var v = isTL(st) ? (st.price * pos.qty) : (st.price * pos.qty * USD_RATE);
-      if (st.mkt === 'BIST') bistVal += v;
-      else if (st.mkt === 'FUND') fundVal += v;
-      else if (st.mkt === 'US') usVal += v;
-      else cryVal += v;
+      saveValoraState();
+      renderPendingOrders();
+      alert(`⏳ Emir Sıraya Alındı: ${quantity} adet ${symbol} (${side}). Piyasa açıldığında gerçekleşecek.`);
     }
   }
 
-  var tot = tlVal + usdVal + bistVal + usVal + cryVal + fundVal || 1;
-  var cats = [
-    {lbl: 'TL Nakit', val: tlVal, col: '#6366f1'},
-    {lbl: 'USD Nakit', val: usdVal, col: '#06b6d4'},
-    {lbl: 'BIST', val: bistVal, col: '#10b981'},
-    {lbl: 'Fonlar', val: fundVal, col: '#8b5cf6'},
-    {lbl: 'ABD', val: usVal, col: '#f59e0b'},
-    {lbl: 'Kripto/Altın', val: cryVal, col: '#ec4899'}
-  ].filter(function(c) { return c.val > 0; });
+  // 2. Emri Portföye İşleme
+  function executeOrder(order) {
+    if (order.side === 'AL') {
+      if (!order.fromPending) userBalance -= order.totalAmount;
 
-  el('distBar').innerHTML = cats.map(function(c) {
-    return '<div style="width:' + ((c.val / tot) * 100).toFixed(1) + '%;background:' + c.col + '"></div>';
-  }).join('');
-
-  el('distLabels').innerHTML = cats.map(function(c) {
-    return '<span><b style="color:' + c.col + '">●</b> ' + c.lbl + ' (%' + ((c.val / tot) * 100).toFixed(0) + ')</span>';
-  }).join('');
-
-  var holdKeys = Object.keys(state.holdings).filter(function(k) { return state.holdings[k].qty > 0; });
-  el('myHoldings').innerHTML = holdKeys.length ? holdKeys.map(function(sym) {
-    var pos = state.holdings[sym];
-    var st = stocks.find(function(s) { return s.sym === sym; });
-    if (!st) return '';
-    var cur = isTL(st) ? '₺' : '$';
-    var curVal = pos.qty * st.price;
-    var pnl = curVal - pos.cost;
-    var pnlCol = pnl >= 0 ? 'var(--ok)' : 'var(--bad)';
-    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--brd);font-size:.82rem">' +
-      '<div><b>' + sym + '</b> <span style="color:var(--mut)">(' + pos.qty + ' Adet)</span></div>' +
-      '<div style="text-align:right"><b>' + curVal.toFixed(2) + ' ' + cur + '</b><br>' +
-      '<small style="color:' + pnlCol + ';font-weight:800">' + (pnl >= 0 ? '+' : '') + pnl.toFixed(2) + ' ' + cur + '</small></div></div>';
-  }).join('') : '<div style="color:var(--mut);font-size:.82rem">Portföyünüzde henüz varlık bulunmuyor.</div>';
-
-  el('tradeHistory').innerHTML = (state.history && state.history.length) ? state.history.map(function(h) {
-    var col = h.side === 'AL' ? 'var(--ok)' : 'var(--bad)';
-    var pnlTxt = h.pnl !== null ? ' • K/Z: ' + (h.pnl >= 0 ? '+' : '') + h.pnl.toFixed(2) + ' ' + h.cur : '';
-    return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--brd);font-size:.78rem">' +
-      '<span><b style="color:' + col + '">' + h.side + '</b> ' + h.sym + ' (' + h.qty + ')</span>' +
-      '<span style="color:var(--mut)">' + h.time + ' • ' + fmtPrice(h.price) + ' ' + h.cur + pnlTxt + '</span></div>';
-  }).join('') : '<div style="color:var(--mut);font-size:.82rem">Henüz işlem yapılmadı.</div>';
-
-  var myName = state.nick ? state.nick + ' (Sen)' : 'Sen (Portföyün)';
-  var rivals = [
-    {name: myName, val: getPortfolioTotalTL(), me: true},
-    {name: 'Kaan B.', val: 118450},
-    {name: 'Zeynep T.', val: 112300},
-    {name: 'Selin A.', val: 104800},
-    {name: 'Mert D.', val: 99400}
-  ].sort(function(a, b) { return b.val - a.val; });
-
-  el('investorLb').innerHTML = rivals.map(function(r, i) {
-    return '<div style="display:flex;justify-content:space-between;padding:8px;border-radius:9px;margin-bottom:4px;font-size:.82rem;background:' + (r.me ? '#1e1b4b' : 'transparent') + '">' +
-      '<b>#' + (i + 1) + ' ' + r.name + '</b>' +
-      '<span style="color:var(--ok);font-weight:800">' + r.val.toLocaleString('tr-TR', {maximumFractionDigits: 0}) + ' ₺</span></div>';
-  }).join('');
-}
-
-setInterval(function() {
-  stocks.forEach(function(s) {
-    // Bu dosyada fiyatlar demo/simülasyon verisidir; yalnızca seans içinde oynatılır.
-    if (!marketSession(s, new Date()).open) return;
-    var delta = (Math.random() - 0.49) * 0.5;
-    var dec = s.price < 2 ? 4 : 2;
-    s.price = Math.max(0.01, +(s.price * (1 + delta / 100)).toFixed(dec));
-    s.chg = +(s.chg + delta * 0.25).toFixed(2);
-    s.p1G[s.p1G.length - 1] = s.price;
-  });
-  processPendingOrders();
-  processProtections();
-  renderMarketClock();
-  renderStocks();
-  renderWallet();
-  if (activeStock && el('tradeModal').style.display === 'flex') {
-    updateTradeTotal();
-    updatePosBox();
-  }
-}, 3500);
-
-updateLimitsUI();
-renderWallet();
-renderStocks();
-renderOrderPanels();
-renderMarketClock();
-setInterval(renderMarketClock, 1000);
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const fbConfig = {
-  apiKey: "AIzaSyBQfFXER-PmF4hXpHgEqWFHEFP8VnzIxbE",
-  authDomain: "valora-3a551.firebaseapp.com",
-  projectId: "valora-3a551",
-  storageBucket: "valora-3a551.firebasestorage.app",
-  messagingSenderId: "764207561950",
-  appId: "1:764207561950:web:d72f4aa3a90b222005d64f",
-  measurementId: "G-Z1QK66TWJY"
-};
-
-function initValoraAuth() {
-  if (typeof firebase === 'undefined') { setTimeout(initValoraAuth, 250); return; }
-  if (!firebase.apps.length) firebase.initializeApp(fbConfig);
-  var auth = firebase.auth();
-
-  window.loginGoogle = function() {
-    var provider = new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).catch(function(err) {
-      el('authErr').style.display = 'block';
-      el('authErr').textContent = 'Giriş hatası: ' + err.message;
-    });
-  };
-
-  window.logoutUser = function() {
-    localStorage.removeItem('valora_guest');
-    auth.signOut().finally(function() {
-      el('authScreen').style.display = 'flex';
-      el('logoutBtn').style.display = 'none';
-    });
-  };
-
-  auth.onAuthStateChanged(function(user) {
-    if (user) {
-      el('authScreen').style.display = 'none';
-      el('logoutBtn').style.display = 'inline-block';
-      if (!state.nick && user.displayName) {
-        state.nick = user.displayName;
-        saveState();
+      if (!userPortfolio[order.symbol]) {
+        userPortfolio[order.symbol] = { qty: 0, avgCost: 0 };
       }
-    } else if (localStorage.getItem('valora_guest') === '1') {
-      el('authScreen').style.display = 'none';
-      el('logoutBtn').style.display = 'inline-block';
+      const oldTotal = userPortfolio[order.symbol].qty * userPortfolio[order.symbol].avgCost;
+      const newQty = userPortfolio[order.symbol].qty + order.quantity;
+      userPortfolio[order.symbol].avgCost = (oldTotal + order.totalAmount) / newQty;
+      userPortfolio[order.symbol].qty = newQty;
+    } else if (order.side === 'SAT') {
+      if (!order.fromPending) userPortfolio[order.symbol].qty -= order.quantity;
+      userBalance += order.totalAmount;
+    }
+    saveValoraState();
+  }
+
+  // 3. Piyasayı Aç / Kapat ve Bekleyen Emirleri Gerçekleştir
+  function toggleMarketMode() {
+    isMarketOpen = !isMarketOpen;
+    const label = document.getElementById('seans-durum-etiketi');
+
+    if (isMarketOpen) {
+      label.innerText = '🟢 Piyasa Açık (Emirler Anında İşlenir)';
+      label.style.color = '#10b981';
+
+      // Bekleyen tüm emirleri topluca gerçekleştir
+      if (pendingOrders.length > 0) {
+        const count = pendingOrders.length;
+        pendingOrders.forEach(order => {
+          order.fromPending = true;
+          executeOrder(order);
+        });
+        pendingOrders = [];
+        saveValoraState();
+        renderPendingOrders();
+        alert(`🔔 Piyasa Açıldı! Bekleyen ${count} adet emriniz toplu olarak gerçekleştirildi.`);
+      }
     } else {
-      el('authScreen').style.display = 'flex';
+      label.innerText = '🔴 Piyasa Kapalı (Emirler Bekler)';
+      label.style.color = '#f59e0b';
     }
-  });
-}
+  }
 
-function loginGuest() {
-  localStorage.setItem('valora_guest', '1');
-  el('authScreen').style.display = 'none';
-  el('logoutBtn').style.display = 'inline-block';
-}
+  // 4. Bekleyen Emri İptal Etme
+  function cancelPendingOrder(orderId) {
+    const idx = pendingOrders.findIndex(o => o.id === orderId);
+    if (idx === -1) return;
 
-initValoraAuth();
+    const order = pendingOrders[idx];
+    if (order.side === 'AL') userBalance += order.totalAmount;
+    if (order.side === 'SAT') userPortfolio[order.symbol].qty += order.quantity;
 
+    pendingOrders.splice(idx, 1);
+    saveValoraState();
+    renderPendingOrders();
+  }
+
+  // 5. Listeyi Ekrana Çizme
+  function renderPendingOrders() {
+    const listEl = document.getElementById('pending-orders-list');
+    const countEl = document.getElementById('pending-count');
+    countEl.innerText = pendingOrders.length;
+
+    if (pendingOrders.length === 0) {
+      listEl.innerHTML = 'Henüz bekleyen emir bulunmuyor.';
+      return;
+    }
+
+    listEl.innerHTML = pendingOrders.map(o => `
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#1a1f2c; padding:8px 10px; border-radius:8px; margin-bottom:6px;">
+        <div>
+          <strong style="color:${o.side === 'AL' ? '#10b981' : '#ef4444'}">${o.side}</strong> • 
+          <strong>${o.symbol}</strong> (${o.quantity} Adet @ ${o.price} ₺)
+          <div style="font-size:11px; color:#8b949e;">Toplam: ${o.totalAmount.toFixed(2)} ₺ • Saat: ${o.time}</div>
+        </div>
+        <button onclick="cancelPendingOrder(${o.id})" style="background:#374151; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; cursor:pointer;">İptal</button>
+      </div>
+    `).join('');
+  }
+
+  function saveValoraState() {
+    localStorage.setItem('valora_pending_orders', JSON.stringify(pendingOrders));
+    localStorage.setItem('valora_balance', userBalance.toString());
+    localStorage.setItem('valora_portfolio', JSON.stringify(userPortfolio));
+  }
+
+  renderPendingOrders();
 </script>
-</body>
-</html>
+
