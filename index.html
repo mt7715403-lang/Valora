@@ -1101,5 +1101,217 @@ function loginGuest() {
 initValoraAuth();
 
 </script>
+  <!-- === VALORA BULUT & KLAVYE ÜSTÜ TOPLU İŞLEM EKLENTİSİ === -->
+<style>
+  #valora-kb-bulk-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #131722;
+    border-top: 2px solid #2962ff;
+    padding: 10px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 2147483647;
+    box-shadow: 0 -6px 24px rgba(0,0,0,0.8);
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  #valora-kb-bulk-bar.show { display: flex !important; }
+  .v-bulk-info { color: #93c5fd; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .v-bulk-actions { display: flex; gap: 8px; }
+  .v-bulk-btn {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .v-bulk-buy { background: #00c805; color: #000; }
+  .v-bulk-sell { background: #ff3b30; color: #fff; }
+  .v-bulk-check {
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    accent-color: #2962ff;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+</style>
+
+<div id="valora-kb-bulk-bar">
+  <span class="v-bulk-info" id="vBulkCountText">⚡ Toplu (Seçili: 0)</span>
+  <div class="v-bulk-actions">
+    <button type="button" class="v-bulk-btn v-bulk-buy" id="vBtnBulkBuy">TOPLU AL</button>
+    <button type="button" class="v-bulk-btn v-bulk-sell" id="vBtnBulkSell">TOPLU SAT</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp, getApps } from "https://gstatic.com";
+  import { getFirestore, doc, setDoc, getDoc } from "https://gstatic.com";
+  import { getAuth, onAuthStateChanged } from "https://gstatic.com";
+
+  // Mevcut projende Firebase zaten kuruluysa onu kullanır, yoksa kendi config bilgini buraya yazabilirsin
+  const fallbackConfig = {
+    apiKey: "BURAYA_API_KEY_YAZIN",
+    authDomain: "PROJE_https://firebaseapp.com",
+    projectId: "PROJE_ADINIZ"
+  };
+
+  let db = null, auth = null;
+  try {
+    const app = getApps().length ? getApps()[0] : (fallbackConfig.apiKey !== "BURAYA_API_KEY_YAZIN" ? initializeApp(fallbackConfig) : null);
+    if (app) {
+      db = getFirestore(app);
+      auth = getAuth(app);
+    }
+  } catch (e) {
+    console.warn("Bulut eklentisi yerel yedekleme ile çalışıyor.");
+  }
+
+  const bulkBar = document.getElementById('valora-kb-bulk-bar');
+  const countText = document.getElementById('vBulkCountText');
+  let selectedSymbols = JSON.parse(localStorage.getItem('valora_bulk_selected') || '["THYAO"]');
+  let activeQtyInput = null;
+
+  // Bulut Senkronizasyonu (Giriş yapmış kullanıcı varsa verileri buluta yazar/çeker)
+  async function syncBulkCloud(extraOrder = null) {
+    const localData = {
+      selectedSymbols,
+      bulkOrders: JSON.parse(localStorage.getItem('valora_cloud_bulk_orders') || '[]'),
+      updatedAt: new Date().toISOString()
+    };
+    if (extraOrder) {
+      localData.bulkOrders.unshift(extraOrder);
+      localStorage.setItem('valora_cloud_bulk_orders', JSON.stringify(localData.bulkOrders));
+    }
+    if (auth && auth.currentUser && db) {
+      try {
+        await setDoc(doc(db, "valora_cloud_sync", auth.currentUser.uid), localData, { merge: true });
+      } catch (err) {
+        console.error("Bulut eşitleme hatası:", err);
+      }
+    }
+  }
+
+  if (auth) {
+    onAuthStateChanged(auth, async (user) => {
+      if (user && db) {
+        const snap = await getDoc(doc(db, "valora_cloud_sync", user.uid));
+        if (snap.exists() && snap.data().selectedSymbols) {
+          selectedSymbols = snap.data().selectedSymbols;
+          localStorage.setItem('valora_bulk_selected', JSON.stringify(selectedSymbols));
+          injectCheckboxes();
+        }
+      }
+    });
+  }
+
+  // Mevcut listedeki hisselerin yanına toplu seçim kutucuğu ekler
+  function injectCheckboxes() {
+    const symbols = ['THYAO', 'ASELS', 'GARAN', 'EREGL', 'AKBNK', 'KCHOL', 'SISE', 'BIMAS', 'TUPRS', 'YKBNK', 'AAPL', 'TSLA', 'NVDA', 'AMZN', 'MSFT', 'BTC', 'ETH', 'SOL', 'ALTIN', 'GUMUS'];
+    document.querySelectorAll('div, li, tr, span, strong, h3, h4, b').forEach(el => {
+      if (el.dataset.vCheckAdded || el.children.length > 2) return;
+      const txt = (el.innerText || '').trim().toUpperCase();
+      if (symbols.includes(txt)) {
+        el.dataset.vCheckAdded = '1';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.className = 'v-bulk-check';
+        cb.checked = selectedSymbols.includes(txt);
+        cb.onclick = (e) => {
+          e.stopPropagation();
+          if (cb.checked) {
+            if (!selectedSymbols.includes(txt)) selectedSymbols.push(txt);
+          } else {
+            selectedSymbols = selectedSymbols.filter(s => s !== txt);
+          }
+          localStorage.setItem('valora_bulk_selected', JSON.stringify(selectedSymbols));
+          updateBarLabel();
+          syncBulkCloud();
+        };
+        el.parentNode.insertBefore(cb, el);
+      }
+    });
+    updateBarLabel();
+  }
+
+  function updateBarLabel() {
+    const qty = activeQtyInput ? (parseFloat(activeQtyInput.value) || 0) : 0;
+    countText.innerText = `⚡ ${selectedSymbols.length} Hisse × ${qty} Adet`;
+  }
+
+  // Sadece rakam / adet inputuna tıklanınca (klavye açılınca) barı aç
+  document.addEventListener('focusin', (e) => {
+    const t = e.target;
+    if (t && t.tagName === 'INPUT' && (t.type === 'number' || t.inputMode === 'decimal' || t.inputMode === 'numeric')) {
+      activeQtyInput = t;
+      updateBarLabel();
+      bulkBar.classList.add('show');
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target === activeQtyInput) updateBarLabel();
+  });
+
+  document.addEventListener('focusout', (e) => {
+    if (e.target === activeQtyInput) {
+      setTimeout(() => bulkBar.classList.remove('show'), 200);
+    }
+  });
+
+  // Mobil klavye açıldığında barı tam klavyenin üst çizgisine sabitle
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      const kbHeight = window.innerHeight - window.visualViewport.height;
+      bulkBar.style.bottom = kbHeight > 0 ? kbHeight + 'px' : '0px';
+    });
+  }
+
+  // Toplu Alım / Satım İşlemi
+  async function executeBulk(side) {
+    const qty = activeQtyInput ? parseFloat(activeQtyInput.value) : 0;
+    if (!qty || qty <= 0) {
+      alert('Lütfen önce adet rakamını girin.');
+      return;
+    }
+    if (selectedSymbols.length === 0) {
+      alert('Lütfen listeden en az 1 hisse kutucuğu işaretleyin.');
+      return;
+    }
+
+    const orderRecord = {
+      id: Date.now(),
+      side,
+      qty,
+      symbols: [...selectedSymbols],
+      status: 'BULUT_KAYITLI',
+      date: new Date().toLocaleString('tr-TR')
+    };
+
+    await syncBulkCloud(orderRecord);
+
+    // Eğer mevcut sayfanın al/sat fonksiyonları globalde tanımlıysa her hisse için tetikle
+    selectedSymbols.forEach(sym => {
+      if (typeof window.placeOrder === 'function') window.placeOrder(sym, side, qty);
+      else if (typeof window.executeTrade === 'function') window.executeTrade(sym, side, qty);
+    });
+
+    alert(`⚡ Toplu ${side === 'BUY' ? 'ALIM' : 'SATIM'} İşlemi Alındı!\n• Hisseler: ${selectedSymbols.join(', ')}\n• Adet: ${qty}\n• Durum: Buluta kaydedildi.`);
+    bulkBar.classList.remove('show');
+  }
+
+  document.getElementById('vBtnBulkBuy').onmousedown = (e) => { e.preventDefault(); executeBulk('BUY'); };
+  document.getElementById('vBtnBulkSell').onmousedown = (e) => { e.preventDefault(); executeBulk('SELL'); };
+
+  setInterval(injectCheckboxes, 1500);
+  injectCheckboxes();
+</script>
+<!-- === EKLENTİ SONU === -->
 </body>
 </html>
