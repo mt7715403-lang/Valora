@@ -1101,20 +1101,19 @@ function loginGuest() {
 initValoraAuth();
 
 </script>
-<style>
-#v-kb-bulk-bar{position:fixed;bottom:0;left:0;right:0;background:#121826;border-top:2px solid #6366f1;padding:8px 10px;display:none;flex-direction:column;gap:6px;z-index:2147483647;box-shadow:0 -8px 28px rgba(0,0,0,.9);font-family:inherit}
+ <style>
+#v-kb-bulk-bar{position:fixed;left:0;right:0;bottom:0;background:#121826;border-top:2px solid #6366f1;padding:8px 10px;display:none;flex-direction:column;gap:5px;z-index:2147483647;box-shadow:0 -6px 24px rgba(0,0,0,.95);font-family:inherit}
 #v-kb-bulk-bar.show{display:flex!important}
 .v-bulk-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a5b4fc;font-weight:700}
-.v-bulk-row{display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:6px}
-.v-bulk-btn{padding:9px 6px;border:none;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;text-align:center;white-space:nowrap}
-.v-btn-max-buy{background:#10b981;color:#052e16}.v-btn-qty-buy{background:#3b82f6;color:#fff}.v-btn-max-sell{background:#ef4444;color:#fff}
+.v-bulk-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v-bulk-btn{padding:10px 8px;border:none;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;text-align:center;white-space:nowrap}
+.v-btn-max-buy{background:#10b981;color:#052e16}.v-btn-max-sell{background:#ef4444;color:#fff}
 .v-stock-cb{width:19px;height:19px;margin-right:10px;accent-color:#6366f1;cursor:pointer;flex-shrink:0}
 </style>
 <div id="v-kb-bulk-bar">
-  <div class="v-bulk-top"><span id="vBulkSummary">⚡ Seçili: 0 Hisse</span><span id="vBulkMaxInfo" style="color:#34d399;">Maks: 0 Adet</span></div>
+  <div class="v-bulk-top"><span id="vBulkSummary">⚡ Seçili: 1 Hisse</span><span id="vBulkMaxInfo" style="color:#34d399;">Al: ~0 | Sat: 0</span></div>
   <div class="v-bulk-row">
     <button type="button" class="v-bulk-btn v-btn-max-buy" id="vDoMaxBuy">💰 BAKİYEYLE AL</button>
-    <button type="button" class="v-bulk-btn v-btn-qty-buy" id="vDoQtyBuy">⚡ ADET AL</button>
     <button type="button" class="v-bulk-btn v-btn-max-sell" id="vDoMaxSell">🔥 TÜMÜNÜ SAT</button>
   </div>
 </div>
@@ -1123,13 +1122,25 @@ initValoraAuth();
   var bar=document.getElementById('v-kb-bulk-bar'),summaryEl=document.getElementById('vBulkSummary'),maxInfoEl=document.getElementById('vBulkMaxInfo');
   var selectedList=JSON.parse(localStorage.getItem('valora_bulk_syms')||'["THYAO"]'),activeInput=null;
   function getCostTL(st,qty){var r=(typeof USD_RATE!=='undefined')?USD_RATE:35;var d=(typeof isTL==='function')?!isTL(st):false;return d?(qty*st.price*r):(qty*st.price);}
+  function getActiveSym(){var m=document.getElementById('modalSym');if(m&&m.textContent)return m.textContent.trim().toUpperCase();return selectedList[0]||'THYAO';}
+  function getTargets(){var l=selectedList.slice(),c=getActiveSym();if(c&&l.indexOf(c)===-1&&l.length<=1)l=[c];return l;}
   function updateSummary(){
-    var q=activeInput?(parseFloat(activeInput.value)||0):0;
-    summaryEl.textContent='⚡ Seçili: '+selectedList.length+' Hisse'+(q>0?' ('+q+' Adet)':'');
-    if(typeof state!=='undefined'&&typeof stocks!=='undefined'&&selectedList.length>0){
-      var b=state.tl/selectedList.length,fs=stocks.find(function(s){return s.sym===selectedList[0];});
-      if(fs){var u=getCostTL(fs,1),m=u>0?Math.floor(b/u):0;maxInfoEl.textContent='Bakiye: '+Math.floor(state.tl).toLocaleString('tr-TR')+'₺ (~'+m+' Adet)';}
+    var targets=getTargets();summaryEl.textContent='⚡ Hedef: '+targets.join(', ');
+    if(typeof state!=='undefined'&&typeof stocks!=='undefined'&&targets.length>0){
+      var b=state.tl/targets.length,mb=0,th=0;
+      targets.forEach(function(sym){
+        var st=stocks.find(function(s){return s.sym===sym;});if(st){var u=getCostTL(st,1);if(u>0)mb+=Math.floor(b/u);}
+        if(state.holdings&&state.holdings[sym])th+=state.holdings[sym].qty;
+      });
+      maxInfoEl.textContent='Al: ~'+mb+' Adet | Sat: '+th+' Adet';
+      document.getElementById('vDoMaxBuy').textContent='💰 BAKİYEYLE AL (~'+mb+')';
+      document.getElementById('vDoMaxSell').textContent='🔥 TÜMÜNÜ SAT ('+th+')';
     }
+  }
+  function posKb(){
+    if(!bar.classList.contains('show'))return;
+    if(window.visualViewport){var vv=window.visualViewport,bo=Math.max(0,window.innerHeight-(vv.height+vv.offsetTop));bar.style.bottom=bo+'px';}
+    else{bar.style.bottom='0px';}
   }
   function attachCbs(){
     document.querySelectorAll('.stock-card').forEach(function(card){
@@ -1137,56 +1148,45 @@ initValoraAuth();
       card.dataset.vCb='1';var cb=document.createElement('input');cb.type='checkbox';cb.className='v-stock-cb';cb.checked=selectedList.indexOf(sym)!==-1;
       cb.onclick=function(e){e.stopPropagation();if(cb.checked){if(selectedList.indexOf(sym)===-1)selectedList.push(sym);}else{selectedList=selectedList.filter(function(x){return x!==sym;});}localStorage.setItem('valora_bulk_syms',JSON.stringify(selectedList));updateSummary();};
       (card.querySelector('.s-left')||card).insertBefore(cb,(card.querySelector('.s-left')||card).firstChild);
-    });updateSummary();
+    });
   }
-  document.addEventListener('focusin',function(e){var t=e.target;if(t&&t.tagName==='INPUT'&&(t.type==='number'||t.inputMode==='decimal'||t.inputMode==='numeric')){activeInput=t;updateSummary();bar.classList.add('show');}});
-  document.addEventListener('input',function(e){if(e.target===activeInput)updateSummary();});
-  document.addEventListener('focusout',function(e){if(e.target===activeInput)setTimeout(function(){bar.classList.remove('show');},220);});
-  if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){var kb=window.innerHeight-window.visualViewport.height;bar.style.bottom=kb>0?kb+'px':'0px';});}
+  document.addEventListener('focusin',function(e){var t=e.target;if(t&&t.tagName==='INPUT'&&(t.type==='number'||t.inputMode==='decimal'||t.inputMode==='numeric')){activeInput=t;updateSummary();bar.classList.add('show');setTimeout(posKb,50);setTimeout(posKb,250);}});
+  document.addEventListener('focusout',function(e){if(e.target===activeInput)setTimeout(function(){bar.classList.remove('show');},250);});
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',posKb);window.visualViewport.addEventListener('scroll',posKb);}
   function refresh(){if(typeof window.saveState==='function')window.saveState();if(typeof renderWallet==='function')renderWallet();if(typeof renderStocks==='function')renderStocks();if(typeof renderPortfolioAndLb==='function')renderPortfolioAndLb();if(typeof renderOrderPanels==='function')renderOrderPanels();}
   function doMaxBuy(){
     if(typeof stocks==='undefined'||typeof state==='undefined')return;
-    if(!selectedList.length)return alert('En az 1 hisse işaretleyin.');if(state.tl<=1)return alert('Yeterli TL bakiyeniz yok.');
-    var bps=state.tl/selectedList.length,ok=0,pend=0,spent=0;
-    selectedList.forEach(function(sym){
+    var targets=getTargets();if(!targets.length)return alert('Hisse seçin.');if(state.tl<=1)return alert('Yeterli TL bakiyeniz yok.');
+    var bps=state.tl/targets.length,ok=0,pend=0,spent=0,bq=0;
+    targets.forEach(function(sym){
       var st=stocks.find(function(s){return s.sym===sym;});if(!st)return;var u=getCostTL(st,1),mq=Math.floor(bps/u);if(mq<=0)return;
       var c=mq*u,open=(typeof isMarketOpen==='function')?isMarketOpen(st):true;
-      if(!open){state.pending=state.pending||[];state.pending.unshift({id:Date.now()+Math.random(),sym:sym,side:'BUY',qty:mq,price:st.price,type:'BAKİYE MAKS',time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});pend++;}
-      else if(state.tl>=c){state.tl-=c;spent+=c;state.holdings=state.holdings||{};var p=state.holdings[sym]||{qty:0,avg:0},nq=p.qty+mq;p.avg=((p.qty*p.avg)+(mq*st.price))/nq;p.qty=nq;state.holdings[sym]=p;ok++;}
+      if(!open){state.pending=state.pending||[];state.pending.unshift({id:Date.now()+Math.random(),sym:sym,side:'BUY',qty:mq,price:st.price,type:'BAKİYE MAKS',time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});pend++;bq+=mq;}
+      else if(state.tl>=c){state.tl-=c;spent+=c;bq+=mq;state.holdings=state.holdings||{};var p=state.holdings[sym]||{qty:0,avg:0},nq=p.qty+mq;p.avg=((p.qty*p.avg)+(mq*st.price))/nq;p.qty=nq;state.holdings[sym]=p;ok++;}
     });
-    if(!ok&&!pend)return alert('Bakiyeniz 1 adet almaya yetmiyor.');refresh();bar.classList.remove('show');
-    alert('💰 Bakiye Kadar Alım:\n✅ Alınan: '+ok+' | ⏳ Bekleyen: '+pend+'\n💵 Harcanan: '+spent.toLocaleString('tr-TR',{maximumFractionDigits:2})+' ₺');
-  }
-  function doQtyBuy(){
-    var q=activeInput?parseFloat(activeInput.value):0;if(!q||q<=0)return alert('Adet girin veya BAKİYEYLE AL basın.');if(!selectedList.length)return alert('En az 1 hisse işaretleyin.');
-    var ok=0,pend=0;
-    selectedList.forEach(function(sym){
-      var st=stocks.find(function(s){return s.sym===sym;});if(!st)return;var c=getCostTL(st,q),open=(typeof isMarketOpen==='function')?isMarketOpen(st):true;
-      if(!open){state.pending=state.pending||[];state.pending.unshift({id:Date.now()+Math.random(),sym:sym,side:'BUY',qty:q,price:st.price,type:'PIYASA TOPLU',time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});pend++;}
-      else if(state.tl>=c){state.tl-=c;state.holdings=state.holdings||{};var p=state.holdings[sym]||{qty:0,avg:0},nq=p.qty+q;p.avg=((p.qty*p.avg)+(q*st.price))/nq;p.qty=nq;state.holdings[sym]=p;ok++;}
-    });
-    if(activeInput)activeInput.value='';refresh();bar.classList.remove('show');alert('⚡ Toplu Adet Alımı: '+ok+' gerçekleşti, '+pend+' bekliyor.');
+    if(!ok&&!pend)return alert('Bakiyeniz 1 adet almaya yetmiyor.');if(activeInput)activeInput.value='';refresh();bar.classList.remove('show');
+    alert('💰 Bakiye Kadar Alım:\n📦 Adet: '+bq+' | ✅ Gerçekleşen: '+ok+' | ⏳ Bekleyen: '+pend+'\n💵 Tutar: '+spent.toLocaleString('tr-TR',{maximumFractionDigits:2})+' ₺');
   }
   function doMaxSell(){
     if(typeof stocks==='undefined'||typeof state==='undefined')return;state.holdings=state.holdings||{};
-    var targets=selectedList.filter(function(sym){return state.holdings[sym]&&state.holdings[sym].qty>0;});
+    var targets=getTargets().filter(function(sym){return state.holdings[sym]&&state.holdings[sym].qty>0;});
     if(!targets.length)targets=Object.keys(state.holdings).filter(function(sym){return state.holdings[sym]&&state.holdings[sym].qty>0;});
-    if(!targets.length)return alert('Portföyünüzde satılacak hisse yok.');
-    var cq=activeInput?parseFloat(activeInput.value):0,ok=0,pend=0,gain=0;
+    if(!targets.length)return alert('İçeride satılacak adet bulunmuyor.');
+    var ok=0,pend=0,gain=0,sqTotal=0;
     targets.forEach(function(sym){
       var st=stocks.find(function(s){return s.sym===sym;}),p=state.holdings[sym];if(!st||!p||p.qty<=0)return;
-      var sq=(cq>0&&cq<p.qty)?cq:p.qty,g=getCostTL(st,sq),open=(typeof isMarketOpen==='function')?isMarketOpen(st):true;
-      if(!open){state.pending=state.pending||[];state.pending.unshift({id:Date.now()+Math.random(),sym:sym,side:'SELL',qty:sq,price:st.price,type:'TÜMÜNÜ SAT',time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});pend++;}
-      else{state.tl+=g;gain+=g;p.qty-=sq;if(p.qty<=0)delete state.holdings[sym];ok++;}
+      var sq=p.qty,g=getCostTL(st,sq),open=(typeof isMarketOpen==='function')?isMarketOpen(st):true;
+      if(!open){state.pending=state.pending||[];state.pending.unshift({id:Date.now()+Math.random(),sym:sym,side:'SELL',qty:sq,price:st.price,type:'TÜMÜNÜ SAT',time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});pend++;sqTotal+=sq;}
+      else{state.tl+=g;gain+=g;sqTotal+=sq;delete state.holdings[sym];ok++;}
     });
     if(activeInput)activeInput.value='';refresh();bar.classList.remove('show');
-    alert('🔥 Toplu Satış: '+ok+' satıldı, '+pend+' bekliyor.\n💵 Hesaba Geçen: '+gain.toLocaleString('tr-TR',{maximumFractionDigits:2})+' ₺');
+    alert('🔥 Tüm Lotlar Satıldı!\n📦 Adet: '+sqTotal+' | ✅ Gerçekleşen: '+ok+' | ⏳ Bekleyen: '+pend+'\n💵 Hesaba Geçen: '+gain.toLocaleString('tr-TR',{maximumFractionDigits:2})+' ₺');
   }
-  document.getElementById('vDoMaxBuy').onmousedown=function(e){e.preventDefault();doMaxBuy();};
-  document.getElementById('vDoQtyBuy').onmousedown=function(e){e.preventDefault();doQtyBuy();};
-  document.getElementById('vDoMaxSell').onmousedown=function(e){e.preventDefault();doMaxSell();};
+  document.getElementById('vDoMaxBuy').onpointerdown=function(e){e.preventDefault();doMaxBuy();};
+  document.getElementById('vDoMaxSell').onpointerdown=function(e){e.preventDefault();doMaxSell();};
   setInterval(attachCbs,800);attachCbs();
 })();
 </script>
 </body>
 </html>
+
